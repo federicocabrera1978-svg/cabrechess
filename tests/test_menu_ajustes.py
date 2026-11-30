@@ -85,7 +85,7 @@ def test_controles_de_ajustes_no_se_pisan(game):
     for i, a in enumerate(rects):
         assert screen.contains(a)
         assert not any(a.colliderect(b) for b in rects[i + 1:])
-    assert len(game.settings_rows()) == 5
+    assert len(game.settings_rows()) == 6     # + "Escalado" (A9)
     assert {o[3] for o in game.settings_rows()[0][3]} == set(BOARD_THEMES)
 
 
