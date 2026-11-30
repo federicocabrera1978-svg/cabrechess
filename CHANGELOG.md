@@ -6,6 +6,14 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
+### Estadísticas y Chess960
+
+Estadísticas locales con Elo estimado, Chess960 y una ventana
+redimensionable que recuerda su tamaño, con escalado Nítido para
+pantallas HiDPI.
+
 ### Ventana redimensionable y HiDPI (A9)
 - La ventana **recuerda su tamaño** y si quedó **maximizada**: se guarda solo en
   `settings.json` (`window_size`, `window_maximized`) cuando se deja de
@@ -468,7 +476,8 @@ Primera versión publicada.
   (regla FIDE 6.9).
 - Las partículas de jaque no aparecían si el rey estaba en a1.
 
-[Unreleased]: https://github.com/federicocabrera1978-svg/cabrechess/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/federicocabrera1978-svg/cabrechess/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.6.0
 [1.5.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.5.0
 [1.4.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.4.0
 [1.3.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.3.0
