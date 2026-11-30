@@ -6,6 +6,25 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Ventana redimensionable y HiDPI (A9)
+- La ventana **recuerda su tamaño** y si quedó **maximizada**: se guarda solo en
+  `settings.json` (`window_size`, `window_maximized`) cuando se deja de
+  arrastrar el borde y al salir, y se restaura al abrir (acotado al escritorio
+  y al mínimo de 770x546). Un valor roto en `settings.json` se ignora.
+- Nuevo ajuste **Escalado** en Ajustes: **Suave** (por defecto, ocupa todo el
+  espacio posible) o **Nítido (HiDPI)**, que usa escalas enteras (1x, 2x, 3x)
+  con vecino más cercano: en pantallas 4K/HiDPI el tablero y el texto se ven
+  con bordes definidos en vez de borrosos. Se guarda en `scale_mode`.
+- Con la ventana apenas más grande que el juego (hasta +6%) se dibuja 1:1 con
+  un borde fino en vez de reescalar, para no perder nitidez.
+- Se manejan `WINDOWMAXIMIZED` / `WINDOWRESTORED` además de `VIDEORESIZE` y
+  `WINDOWSIZECHANGED`.
+- Corregido: el resaltado de los botones de carga del menú usaba la posición
+  del mouse sin escalar y fallaba con la ventana redimensionada.
+- `tools/capturas_ventana.py` genera capturas sin pantalla a varios tamaños.
+- Tests nuevos en `tests/test_ventana_redimensionable.py` (viewport, ida y
+  vuelta de coordenadas, clicks, flechas con click derecho, persistencia).
+
 ### Estadísticas locales (B11, parte 1)
 - Nuevo botón **Estadísticas** arriba a la izquierda del menú. Muestra las
   partidas jugadas contra la IA, victorias, empates, derrotas y puntaje, una

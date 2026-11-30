@@ -22,6 +22,11 @@ contador que lleva el juego.
 "time_control": control de tiempo "minutos+incremento" (por defecto "3+2"). Se
 elige en el menú (1+0, 2+1, 3+2, 5+3, 10+5, 15+10) y se recuerda; a mano se puede
 poner uno personalizado, por ejemplo "7+4" (1 a 180 minutos, 0 a 60 s).
+"window_size": [ancho, alto] de la ventana; el juego lo guarda solo al
+redimensionarla y lo usa al abrir (null = según el escritorio).
+"window_maximized": true si la ventana quedó maximizada.
+"scale_mode": suave / nitido = cómo se escala el juego a la ventana ("nitido"
+usa escalas enteras 1x/2x/3x, ideal para pantallas HiDPI/4K).
 """
 import json
 import os
@@ -33,7 +38,8 @@ PLAYER_COLORS = ("white", "black", "random")
 DEFAULTS = {"stockfish_path": "", "analysis_depth": 3, "sound": True,
             "board_theme": "marron", "ai_engine": "cabrechess",
             "support_prompt_every": 5, "support_games": 0,
-            "player_color": "white", "time_control": "3+2"}
+            "player_color": "white", "time_control": "3+2",
+            "window_size": None, "window_maximized": False, "scale_mode": "suave"}
 
 
 def data_dir():
@@ -84,6 +90,12 @@ def load_settings(path=None):
             cfg[key] = max(0, int(cfg[key]))
         except (TypeError, ValueError):
             cfg[key] = DEFAULTS[key]
+    from .display import SCALE_MODES, parse_window_size
+    size = parse_window_size(cfg["window_size"])
+    cfg["window_size"] = list(size) if size else None
+    cfg["window_maximized"] = cfg["window_maximized"] is True
+    if cfg["scale_mode"] not in SCALE_MODES:
+        cfg["scale_mode"] = DEFAULTS["scale_mode"]
     if not isinstance(cfg["stockfish_path"], str):
         cfg["stockfish_path"] = ""
     return cfg

@@ -48,10 +48,12 @@ from .constants import (
     WINDOW_W,
 )
 from .display import (
+    SCALE_MODES,
     clamp_window_size,
     compute_viewport,
     enable_windows_dpi_awareness,
-    initial_window_size,
+    restore_window_size,
+    scale_frame,
     window_to_logical,
 )
 from .analysis import Analyzer
@@ -97,11 +99,19 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             pygame.display.set_icon(icon)
         # Ventana real redimensionable; el juego dibuja en self.screen, una
         # superficie lógica de tamaño fijo que present() escala con letterbox.
-        start_size = initial_window_size(self.desktop_size())
+        # El tamaño se recuerda en settings.json (window_size / window_maximized).
+        _wcfg = load_settings()
+        self.scale_mode = _wcfg.get("scale_mode", "suave")
+        start_size = restore_window_size(_wcfg.get("window_size"), self.desktop_size())
         self.window = pygame.display.set_mode(start_size, pygame.RESIZABLE)
         self.screen = pygame.Surface((WINDOW_W, WINDOW_H))
         self.fullscreen = False
         self.windowed_size = start_size
+        self.maximized = False
+        self._saved_window = (start_size, bool(_wcfg.get("window_maximized")))
+        self._window_dirty_at = None    # momento del último cambio sin guardar
+        if _wcfg.get("window_maximized"):
+            self.maximize_window()
         self.clock = pygame.time.Clock()
 
         # Fuentes
@@ -477,7 +487,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     def viewport(self):
         surf = pygame.display.get_surface()
         size = surf.get_size() if surf else (WINDOW_W, WINDOW_H)
-        return compute_viewport(*size)
+        return compute_viewport(*size, mode=self.scale_mode)
 
     def to_logical(self, pos):
         return window_to_logical(pos, self.viewport())
@@ -494,7 +504,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             window.blit(self.screen, (0, 0))
         else:
             window.fill((0, 0, 0))
-            window.blit(pygame.transform.smoothscale(self.screen, (w, h)), (x, y))
+            window.blit(scale_frame(self.screen, (w, h), scale), (x, y))
         pygame.display.flip()
 
     @staticmethod
@@ -514,7 +524,55 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         cw, ch = clamp_window_size(w, h)
         if (cw, ch) != (w, h):
             self.window = pygame.display.set_mode((cw, ch), pygame.RESIZABLE)
-        self.windowed_size = (cw, ch)
+        if not self.maximized:
+            self.windowed_size = (cw, ch)
+        self.mark_window_dirty()
+
+    def on_maximize(self, maximized):
+        """WINDOWMAXIMIZED / WINDOWRESTORED: se recuerda aparte del tamaño
+        normal, así al volver a abrir no queda una ventana "normal" gigante."""
+        self.maximized = bool(maximized)
+        self.mark_window_dirty()
+
+    def maximize_window(self):
+        """Maximiza la ventana (al arrancar, si quedó así). Best effort: usa
+        la API de ventanas de pygame 2 si está disponible."""
+        try:
+            from pygame._sdl2.video import Window
+            Window.from_display_module().maximize()
+        except Exception:     # noqa: BLE001 — sin soporte: queda normal
+            return False
+        self.maximized = True
+        return True
+
+    def mark_window_dirty(self, now=None):
+        self._window_dirty_at = time.time() if now is None else now
+
+    WINDOW_SAVE_DELAY = 0.6     # s sin cambios antes de escribir settings.json
+
+    def save_window_settings(self, now=None, force=False):
+        """Guarda tamaño y maximizado en settings.json cuando el usuario dejó
+        de arrastrar el borde (o al salir con force=True). Solo escribe si
+        algo cambió. Devuelve True si escribió."""
+        if self._window_dirty_at is None:
+            return False
+        now = time.time() if now is None else now
+        if not force and now - self._window_dirty_at < self.WINDOW_SAVE_DELAY:
+            return False
+        self._window_dirty_at = None
+        state = (tuple(self.windowed_size), bool(self.maximized))
+        if state == self._saved_window:
+            return False
+        self._saved_window = state
+        save_setting("window_size", list(state[0]))
+        save_setting("window_maximized", state[1])
+        return True
+
+    def set_scale_mode(self, mode):
+        if mode in SCALE_MODES:
+            self.scale_mode = mode
+            save_setting("scale_mode", mode)
+        return self.scale_mode
 
     def toggle_fullscreen(self):
         if self.fullscreen:
@@ -571,7 +629,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.screen.blit(lbl, (ix + 28, rect.centery - lbl.get_height() // 2))
 
         for label, _action, color, rect in self.menu_load_buttons():
-            hovered = rect.collidepoint(pygame.mouse.get_pos())
+            hovered = rect.collidepoint(self.mouse_pos())
             pygame.draw.rect(self.screen, color if hovered else (40, 40, 37), rect, border_radius=6)
             pygame.draw.rect(self.screen, color, rect, 1, border_radius=6)
             lbl = self.font_small.render(label, True, TEXT_BRIGHT if hovered else TEXT_COLOR)
@@ -2464,7 +2522,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         def row(y, specs, w, current, h=34):
             return [(text, pygame.Rect(self.SETTINGS_BTN_X + i*(w + 8), y, w, h), value == current, value)
                     for i, (text, value) in enumerate(specs)]
-        ys = [self.SETTINGS_TOP + i*self.SETTINGS_ROW_H for i in range(5)]
+        ys = [self.SETTINGS_TOP + i*self.SETTINGS_ROW_H for i in range(6)]
         rows = [
             ("Tablero", ys[0], ACCENT,
              row(ys[0], [(name, key) for key, (name, _l, _d) in BOARD_THEMES.items()],
@@ -2481,10 +2539,14 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
              row(ys[3], [(t, v) for v, t in self.SUPPORT_EVERY_OPTIONS],
                  100, self.support_prompt_every),
              self.set_support_every),
+            ("Escalado", ys[4], ACCENT2,
+             row(ys[4], [("Suave", "suave"), ("Nítido (HiDPI)", "nitido")],
+                 150, self.scale_mode),
+             self.set_scale_mode),
         ]
         if self.stockfish_path:
-            rows.append(("Rival IA", ys[4], ACCENT,
-                         row(ys[4], [("CabreChess", "cabrechess"), ("Stockfish", "stockfish")],
+            rows.append(("Rival IA", ys[5], ACCENT,
+                         row(ys[5], [("CabreChess", "cabrechess"), ("Stockfish", "stockfish")],
                              130, self.ai_engine),
                          self.set_ai_engine))
         return rows
@@ -2843,6 +2905,10 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
                 self.on_resize(event.w, event.h)
             elif event.type == getattr(pygame, "WINDOWSIZECHANGED", -1):
                 self.on_resize(event.x, event.y)
+            elif event.type == getattr(pygame, "WINDOWMAXIMIZED", -1):
+                self.on_maximize(True)
+            elif event.type == getattr(pygame, "WINDOWRESTORED", -1):
+                self.on_maximize(False)
 
             elif event.type == pygame.KEYDOWN and self.mode == "saved":
                 if event.key == pygame.K_F11:
@@ -3232,6 +3298,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     # ─── LOOP PRINCIPAL ─────────────────────────────────────────────────────────
     def update(self):
         now = time.time()
+        self.save_window_settings(now)
         self.sync_game_over_panel()
         self.maybe_start_review()
         self.request_analysis()
@@ -3270,6 +3337,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.update()
             self.draw()
             self.clock.tick(60)
+        self.save_window_settings(force=True)
         self.close_stockfish()
         pygame.quit()
         sys.exit()

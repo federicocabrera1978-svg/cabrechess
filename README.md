@@ -100,7 +100,7 @@ Por Federico Cabrera.
 | Volver al menú / salir | `Esc` |
 | Guardar PGN | Botón del disquete o "Guardar PGN" al terminar (sin diálogo disponible, se guarda en `~/Documents/CabreChess/`) |
 | Cargar PGN / FEN | Botones del menú; el PGN abre un archivo y el FEN pide pegar la posición |
-| Pantalla completa | `F11` o `Alt+Enter` (la ventana también se puede redimensionar y maximizar) |
+| Pantalla completa | `F11` o `Alt+Enter` (la ventana también se puede redimensionar y maximizar; recuerda su tamaño y en Ajustes → Escalado se elige Suave o Nítido para HiDPI) |
 | Cerrar / reabrir el panel de fin de partida | `Esc` o "Cerrar" / "Resultado" |
 | Revisar la partida terminada | `←` `→` `Inicio` `Fin`, la barra `|< < > >|`, click en una jugada de la lista, o deshacer (`Ctrl+Z` / ←): con la partida terminada no deshace jugadas, solo retrocede en la revisión |
 | Recorrer la lista de jugadas | Rueda del mouse sobre la lista |
