@@ -6,6 +6,19 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Idioma español / inglés (C7, parte 1)
+- Nuevo módulo `cabrechess/i18n.py` con un diccionario de textos
+  (`{clave: {"es": ..., "en": ...}}`), la función `t(clave, **formato)` y
+  `set_language` / `get_language`. Si falta una traducción se usa el español
+  y, si tampoco está, la clave.
+- Nueva fila **Idioma** en Ajustes: **Español** / **English**. Cambia al
+  instante y se guarda en `settings.json` (`language`, por defecto `"es"`;
+  un valor desconocido vuelve a español).
+- El **menú principal** y la pantalla de **Ajustes** ya se muestran en el
+  idioma elegido (botones, filas de opciones, temas del tablero, pie de
+  versión). La partida, el análisis, los puzzles y las estadísticas se
+  traducen en la parte 2.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960

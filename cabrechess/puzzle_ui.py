@@ -29,6 +29,7 @@ from .constants import (
     WINDOW_W,
 )
 from .sounds import sound_for_move
+from .i18n import t
 from .sprites import make_piece_sprite
 from .puzzles import (
     PuzzleSession,
@@ -325,7 +326,7 @@ class PuzzleScreenMixin:
     # ── botón del menú principal (esquina superior derecha) ──
     def menu_puzzle_button(self):
         """Botón "Puzzle del día" del menú: (etiqueta, rect)."""
-        return "Puzzle del día", pygame.Rect(WINDOW_W - 190, 20, 170, 34)
+        return t("menu.puzzle"), pygame.Rect(WINDOW_W - 190, 20, 170, 34)
 
     def draw_menu_puzzle_button(self):
         label, rect = self.menu_puzzle_button()
