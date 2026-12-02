@@ -74,6 +74,7 @@ from .endings import (
     flag_end,
     resign_end,
 )
+from .i18n import LANGUAGE_NAMES, SUPPORTED_LANGUAGES, get_language, set_language, t
 from .engine import AI_LEVELS, DEFAULT_AI_LEVEL, SimpleEngine, ai_level, ai_time_budget
 from .puzzle_ui import PuzzleScreenMixin
 from .stats_ui import StatsScreenMixin
@@ -89,14 +90,15 @@ from .transitions import fade_alpha
 
 def menu_version_text():
     """Texto de versión del pie del menú (sale de ``__version__``)."""
-    return f"v{__version__} — Motor: Minimax Alpha-Beta"
+    return t("menu.version", version=__version__)
 
 
 class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     def __init__(self):
         enable_windows_dpi_awareness()   # antes de crear la ventana
         pygame.init()
-        pygame.display.set_caption("CabreChess")
+        set_language(load_settings().get("language"))
+        pygame.display.set_caption(t("app.title"))
         # El ícono va antes de set_mode para que lo tome la ventana y la barra
         # de tareas (en Windows/Linux no se actualiza bien si se pone después).
         icon = load_window_icon()
@@ -602,7 +604,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
 
         # Título
         title_surf = self.font_title.render("CabreChess", True, TEXT_BRIGHT)
-        sub_surf = self.font_med.render("by Federico Cabrera", True, ACCENT)
+        sub_surf = self.font_med.render(t("menu.subtitle"), True, ACCENT)
         tx = WINDOW_W//2 - title_surf.get_width()//2
         self.screen.blit(title_surf, (tx, 90))
         self.screen.blit(sub_surf, (WINDOW_W//2 - sub_surf.get_width()//2, 155))
@@ -649,8 +651,8 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.screen.blit(lbl, (MENU_OPT_X, row_y + 13 - lbl.get_height() // 2))
             for text, rect, selected, _cb in options:
                 pygame.draw.rect(self.screen, accent if selected else (40, 40, 37), rect, border_radius=5)
-                t = self.font_small.render(text, True, BG_COLOR if selected else TEXT_COLOR)
-                self.screen.blit(t, (rect.centerx - t.get_width() // 2, rect.centery - t.get_height() // 2))
+                ts = self.font_small.render(text, True, BG_COLOR if selected else TEXT_COLOR)
+                self.screen.blit(ts, (rect.centerx - ts.get_width() // 2, rect.centery - ts.get_height() // 2))
 
         # Apoyar en Ko-fi (esquina inferior derecha, discreto)
         label, rect = self.menu_support_button()
@@ -665,9 +667,10 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         # Incremento info
         level_name = ai_level(self.ai_level)["name"]
         if self.stockfish_path and self.ai_engine == "stockfish":
-            who = f"Stockfish nivel {self.ai_level} (Skill Level {STOCKFISH_SKILL.get(self.ai_level, 6)})"
+            who = t("menu.stockfish_info", level=self.ai_level,
+                    skill=STOCKFISH_SKILL.get(self.ai_level, 6))
         else:
-            who = f"IA nivel {self.ai_level}: {level_name}"
+            who = t("menu.ai_info", level=self.ai_level, name=level_name)
         info_y = self.menu_option_rows()[-1][1] + 34
         inc_surf = self.font_tiny.render(
             f"{who}  ·  {self.time_control_text()}", True, TEXT_DIM)
@@ -693,10 +696,10 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     # Layout del menú: una sola fuente de verdad para dibujo y clics
     def menu_main_buttons(self):
         items = [
-            ("Jugar contra IA",    "piece:BP", "vsai",     ACCENT),
-            ("2 Jugadores (PvP)",  "piece:WN", "pvp",      ACCENT2),
-            ("Análisis",           "chart",   "analysis", (150, 150, 150)),
-            ("Partidas guardadas", "save",    "saved",    (200, 180, 80)),
+            (t("menu.play_ai"),  "piece:BP", "vsai",     ACCENT),
+            (t("menu.pvp"),      "piece:WN", "pvp",      ACCENT2),
+            (t("menu.analysis"), "chart",    "analysis", (150, 150, 150)),
+            (t("menu.saved"),    "save",     "saved",    (200, 180, 80)),
         ]
         return [(label, icon, action, color,
                  pygame.Rect(WINDOW_W//2 - 160, MENU_MAIN_Y + i*MENU_MAIN_STEP, 320, 46))
@@ -708,19 +711,19 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         w = (320 - gap) // 2
         x0 = WINDOW_W // 2 - 160
         return [
-            ("Cargar PGN", "load_pgn", (120, 160, 200),
+            (t("menu.load_pgn"), "load_pgn", (120, 160, 200),
              pygame.Rect(x0, y, w, h)),
-            ("Cargar FEN", "load_fen", (120, 160, 200),
+            (t("menu.load_fen"), "load_fen", (120, 160, 200),
              pygame.Rect(x0 + w + gap, y, w, h)),
         ]
 
     def menu_settings_button(self):
         """Botón "Ajustes" del menú: (etiqueta, rect)."""
-        return "Ajustes", pygame.Rect(20, WINDOW_H - 50, 170, 34)
+        return t("menu.settings"), pygame.Rect(20, WINDOW_H - 50, 170, 34)
 
     def menu_support_button(self):
         """Botón "Apoyar en Ko-fi" del menú: (etiqueta, rect)."""
-        return "Apoyar en Ko-fi", pygame.Rect(WINDOW_W - 190, WINDOW_H - 50, 170, 34)
+        return t("menu.support"), pygame.Rect(WINDOW_W - 190, WINDOW_H - 50, 170, 34)
 
     def support_kofi(self):
         """Abre Ko-fi en el navegador; si no se puede, copia el link."""
@@ -754,24 +757,24 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             return [(text, pygame.Rect(MENU_BTN_X + i*(w + 6), y, w, 26), value == current, value)
                     for i, (text, value) in enumerate(specs)]
         rows = [
-            ("Nivel IA:", MENU_ROW_Y[0], ACCENT,
+            (t("menu.ai_level"), MENU_ROW_Y[0], ACCENT,
              row(MENU_ROW_Y[0], [(str(lvl), lvl) for lvl in sorted(AI_LEVELS)], 40, self.ai_level)),
-            ("Color (vs IA):", MENU_ROW_Y[1], ACCENT,
-             row(MENU_ROW_Y[1], [("Blancas", "white"), ("Negras", "black"), ("Azar", "random")],
+            (t("menu.color"), MENU_ROW_Y[1], ACCENT,
+             row(MENU_ROW_Y[1], self.color_specs(),
                  84, self.player_color_choice)),
-            ("Tiempo:", MENU_ROW_Y[2], ACCENT2,
+            (t("menu.time"), MENU_ROW_Y[2], ACCENT2,
              row(MENU_ROW_Y[2], self.time_control_specs(), 54,
                  (self.time_selected, self.time_increment))),
         ]
-        rows.append(("Variante:", MENU_ROW_Y[3], ACCENT2,
-                     row(MENU_ROW_Y[3], [(VARIANT_LABELS[v], v) for v in ("standard", "chess960")],
+        rows.append((t("menu.variant"), MENU_ROW_Y[3], ACCENT2,
+                     row(MENU_ROW_Y[3], [(t(f"variant.{v}"), v) for v in ("standard", "chess960")],
                          100, self.variant)))
         setters = [lambda v: setattr(self, "ai_level", v),
                    self.set_player_color,
                    self.set_time_control,
                    self.set_variant]
         if self.stockfish_path:
-            rows.append(("Rival IA:", MENU_ROW_Y[4], ACCENT,
+            rows.append((t("menu.engine"), MENU_ROW_Y[4], ACCENT,
                          row(MENU_ROW_Y[4], [("CabreChess", "cabrechess"), ("Stockfish", "stockfish")],
                              100, self.ai_engine)))
             setters.append(self.set_ai_engine)
@@ -1838,9 +1841,9 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         base, inc = self.time_selected, self.time_increment
         text = f"{time_category(base, inc)} {time_control_label(base, inc)}"
         if inc:
-            text += f"  ·  +{inc} s por jugada"
+            text += "  ·  " + t("time.increment", inc=inc)
         else:
-            text += "  ·  sin incremento"
+            text += "  ·  " + t("time.no_increment")
         return text
 
     def time_control(self):
@@ -2528,7 +2531,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     SETTINGS_BTN_X = 380        # primera columna de opciones
     SETTINGS_TOP = 150
     SETTINGS_ROW_H = 78
-    SUPPORT_EVERY_OPTIONS = ((5, "Cada 5"), (10, "Cada 10"), (0, "Nunca"))
+    SUPPORT_EVERY_OPTIONS = (5, 10, 0)
 
     def open_settings(self):
         self.mode = "settings"
@@ -2549,6 +2552,19 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.toggle_sound()
         return self.sound.enabled
 
+    def color_specs(self):
+        return [(t(f"color.{c}"), c) for c in ("white", "black", "random")]
+
+    def set_language(self, lang, save=True):
+        """Cambia el idioma de la interfaz (C7) y lo guarda en settings.json."""
+        if lang not in SUPPORTED_LANGUAGES:
+            return False
+        set_language(lang)
+        pygame.display.set_caption(t("app.title"))
+        if save:
+            save_setting("language", lang)
+        return True
+
     def set_support_every(self, n):
         self.support_prompt_every = max(0, int(n))
         save_setting("support_prompt_every", self.support_prompt_every)
@@ -2560,44 +2576,48 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         def row(y, specs, w, current, h=34):
             return [(text, pygame.Rect(self.SETTINGS_BTN_X + i*(w + 8), y, w, h), value == current, value)
                     for i, (text, value) in enumerate(specs)]
-        ys = [self.SETTINGS_TOP + i*self.SETTINGS_ROW_H for i in range(6)]
+        ys = [self.SETTINGS_TOP + i*self.SETTINGS_ROW_H for i in range(7)]
         rows = [
-            ("Tablero", ys[0], ACCENT,
-             row(ys[0], [(name, key) for key, (name, _l, _d) in BOARD_THEMES.items()],
+            (t("settings.board"), ys[0], ACCENT,
+             row(ys[0], [(t(f"theme.{key}"), key) for key in BOARD_THEMES],
                  96, self.board_theme, h=56),
              self.set_board_theme),
-            ("Sonido", ys[1], ACCENT2,
-             row(ys[1], [("Activado", True), ("Silenciado", False)], 130, self.sound.enabled),
+            (t("settings.sound"), ys[1], ACCENT2,
+             row(ys[1], [(t("settings.sound_on"), True), (t("settings.sound_off"), False)], 130, self.sound.enabled),
              self.set_sound),
-            ("Color contra la IA", ys[2], ACCENT,
-             row(ys[2], [("Blancas", "white"), ("Negras", "black"), ("Azar", "random")],
+            (t("settings.color"), ys[2], ACCENT,
+             row(ys[2], self.color_specs(),
                  100, self.player_color_choice),
              self.set_player_color),
-            ("Aviso de Ko-fi", ys[3], KOFI_COLOR,
-             row(ys[3], [(t, v) for v, t in self.SUPPORT_EVERY_OPTIONS],
+            (t("settings.kofi"), ys[3], KOFI_COLOR,
+             row(ys[3], [(t("settings.every", n=v) if v else t("settings.never"), v)
+                         for v in self.SUPPORT_EVERY_OPTIONS],
                  100, self.support_prompt_every),
              self.set_support_every),
-            ("Escalado", ys[4], ACCENT2,
-             row(ys[4], [("Suave", "suave"), ("Nítido (HiDPI)", "nitido")],
+            (t("settings.scale"), ys[4], ACCENT2,
+             row(ys[4], [(t("settings.scale_smooth"), "suave"), (t("settings.scale_sharp"), "nitido")],
                  150, self.scale_mode),
              self.set_scale_mode),
+            (t("settings.language"), ys[5], ACCENT2,
+             row(ys[5], [(LANGUAGE_NAMES[lang], lang) for lang in SUPPORTED_LANGUAGES],
+                 130, get_language()),
+             self.set_language),
         ]
         if self.stockfish_path:
-            rows.append(("Rival IA", ys[5], ACCENT,
-                         row(ys[5], [("CabreChess", "cabrechess"), ("Stockfish", "stockfish")],
+            rows.append((t("settings.engine"), ys[6], ACCENT,
+                         row(ys[6], [("CabreChess", "cabrechess"), ("Stockfish", "stockfish")],
                              130, self.ai_engine),
                          self.set_ai_engine))
         return rows
 
     def settings_back_button(self):
-        return "Volver al menú", pygame.Rect(WINDOW_W//2 - 110, WINDOW_H - 80, 220, 44)
+        return t("settings.back"), pygame.Rect(WINDOW_W//2 - 110, WINDOW_H - 80, 220, 44)
 
     def draw_settings(self):
         mx, my = self.mouse_pos()
-        title = self.font_title.render("Ajustes", True, TEXT_BRIGHT)
+        title = self.font_title.render(t("settings.title"), True, TEXT_BRIGHT)
         self.screen.blit(title, (WINDOW_W//2 - title.get_width()//2, 40))
-        sub = self.font_tiny.render("Se guardan solos en settings.json  ·  Esc para volver",
-                                    True, TEXT_DIM)
+        sub = self.font_tiny.render(t("settings.subtitle"), True, TEXT_DIM)
         self.screen.blit(sub, (WINDOW_W//2 - sub.get_width()//2, 108))
 
         for label, y, accent, options, _setter in self.settings_rows():
@@ -2606,7 +2626,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.screen.blit(lbl, (self.SETTINGS_X, y + h//2 - lbl.get_height()//2))
             for text, rect, selected, value in options:
                 hovered = rect.collidepoint(mx, my)
-                if label == "Tablero":
+                if label == t("settings.board"):
                     # Muestra del tema: 2x2 casillas + nombre
                     _n, light, dark = BOARD_THEMES[value]
                     pygame.draw.rect(self.screen, (40, 40, 37), rect, border_radius=6)
@@ -2616,15 +2636,15 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
                         for j in range(2):
                             pygame.draw.rect(self.screen, light if (i + j) % 2 == 0 else dark,
                                              (sx + i*sq, sy + j*sq, sq, sq))
-                    t = self.font_small.render(text, True, TEXT_BRIGHT if selected else TEXT_COLOR)
-                    self.screen.blit(t, (sx + 2*sq + 6, rect.centery - t.get_height()//2))
+                    ts = self.font_small.render(text, True, TEXT_BRIGHT if selected else TEXT_COLOR)
+                    self.screen.blit(ts, (sx + 2*sq + 6, rect.centery - ts.get_height()//2))
                     border = accent if selected else (TEXT_DIM if hovered else BORDER_COLOR)
                     pygame.draw.rect(self.screen, border, rect, 3 if selected else 1, border_radius=6)
                     continue
                 bg = accent if selected else ((52, 51, 47) if hovered else (40, 40, 37))
                 pygame.draw.rect(self.screen, bg, rect, border_radius=6)
-                t = self.font_small.render(text, True, BG_COLOR if selected else TEXT_COLOR)
-                self.screen.blit(t, (rect.centerx - t.get_width()//2, rect.centery - t.get_height()//2))
+                ts = self.font_small.render(text, True, BG_COLOR if selected else TEXT_COLOR)
+                self.screen.blit(ts, (rect.centerx - ts.get_width()//2, rect.centery - ts.get_height()//2))
 
         self.draw_settings_preview()
 
@@ -2655,7 +2675,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
                 if piece:
                     self.screen.blit(make_piece_sprite(piece.piece_type, piece.color, sq), (x, y))
         pygame.draw.rect(self.screen, BORDER_COLOR, rect.inflate(4, 4), 2)
-        cap = self.font_tiny.render("Vista previa", True, TEXT_DIM)
+        cap = self.font_tiny.render(t("settings.preview"), True, TEXT_DIM)
         self.screen.blit(cap, (rect.centerx - cap.get_width()//2, rect.bottom + 8))
 
     def handle_settings_click(self, pos):
