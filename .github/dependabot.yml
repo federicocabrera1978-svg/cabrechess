@@ -11,6 +11,9 @@ updates:
     labels:
       - "dependencies"
 
+  # Las actions están fijadas a un commit SHA con la versión en un comentario
+  # (`uses: owner/action@<sha> # vX.Y.Z`). Dependabot actualiza el SHA y el
+  # comentario juntos en el mismo PR.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
