@@ -91,7 +91,8 @@ class Puzzle:
     def theme_labels(self, limit=3):
         """Temas en castellano (los "tácticos" primero, sin largo/corto)."""
         skip = {"short", "long", "veryLong", "oneMove", "advantage", "crushing", "master", "masterVsMaster", "superGM"}
-        out = [THEME_NAMES.get(t, t) for t in self.themes if t not in skip]
+        from .i18n import theme_name
+        out = [theme_name(t, THEME_NAMES.get(t, t)) for t in self.themes if t not in skip]
         return out[:limit]
 
 

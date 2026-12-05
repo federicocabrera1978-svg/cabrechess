@@ -20,8 +20,7 @@ from .constants import (
     WINDOW_H,
     WINDOW_W,
 )
-from .engine import ai_level
-from .i18n import t
+from .i18n import level_name, t
 from .stats import (
     K_FACTOR,
     PROVISIONAL_GAMES,
@@ -33,8 +32,9 @@ from .stats import (
     summarize,
 )
 
-RESULT_TEXT = {"win": ("Victoria", ACCENT), "draw": ("Tablas", ACCENT2), "loss": ("Derrota", DANGER)}
-COLOR_TEXT = {"white": "blancas", "black": "negras"}
+# resultado -> (clave de i18n, color)
+RESULT_TEXT = {"win": ("stats.win", ACCENT), "draw": ("stats.draw", ACCENT2), "loss": ("stats.loss", DANGER)}
+COLOR_TEXT = {"white": "stats.with_white", "black": "stats.with_black"}
 
 STATS_X = 60
 TABLE_W = 600
@@ -42,16 +42,16 @@ RECENT_X = 690
 RECENT_W = WINDOW_W - RECENT_X - STATS_X
 TABLE_TOP = 290
 ROW_H = 34
-# Columnas de la tabla por nivel: (título, x relativa, alineación)
+# Columnas de la tabla por nivel: (clave de i18n del título, x relativa, alineación)
 TABLE_COLS = (
-    ("Nivel", 12, "left"),
-    ("Rival", 70, "left"),
-    ("Elo IA", 250, "right"),
-    ("Partidas", 345, "right"),
-    ("V", 400, "right"),
-    ("E", 450, "right"),
-    ("D", 500, "right"),
-    ("Puntaje", 585, "right"),
+    ("stats.col_level", 12, "left"),
+    ("stats.col_rival", 70, "left"),
+    ("stats.col_elo", 250, "right"),
+    ("stats.col_games", 345, "right"),
+    ("stats.col_w", 400, "right"),
+    ("stats.col_d", 450, "right"),
+    ("stats.col_l", 500, "right"),
+    ("stats.col_score", 585, "right"),
 )
 
 
@@ -91,28 +91,29 @@ class StatsScreenMixin:
     def ask_reset_stats(self):
         played = self.stats_summary["totals"]["played"]
         if not played:
-            self.toast("No hay estadísticas para borrar")
+            self.toast(t("stats.nothing"))
             return
         self.confirm = {
-            "title": "¿Reiniciar estadísticas?",
-            "subtitle": f"Se borran {played} partida{'s' if played != 1 else ''} y el Elo vuelve a {START_ELO}",
-            "buttons": [("Borrar todo", self.confirm_reset_stats), ("Cancelar", self.close_confirm)],
+            "title": t("stats.reset_title"),
+            "subtitle": (t("stats.reset_sub_one", elo=START_ELO) if played == 1
+                         else t("stats.reset_sub", n=played, elo=START_ELO)),
+            "buttons": [(t("stats.reset_all"), self.confirm_reset_stats), (t("dialog.cancel"), self.close_confirm)],
         }
 
     def confirm_reset_stats(self):
         self.confirm = None
         if reset_stats():
-            self.toast("Estadísticas reiniciadas")
+            self.toast(t("stats.reset_done"))
         else:
-            self.toast("No se pudo escribir stats.json")
+            self.toast(t("stats.write_failed"))
         self.stats_summary = summarize(load_stats())
 
     def stats_buttons(self):
         """Botones de la pantalla: (etiqueta, acción, color, rect)."""
         y = WINDOW_H - 80
         return [
-            ("Reiniciar estadísticas", "reset", DANGER, pygame.Rect(WINDOW_W // 2 - 240, y, 230, 44)),
-            ("Volver al menú", "back", ACCENT, pygame.Rect(WINDOW_W // 2 + 10, y, 230, 44)),
+            (t("stats.reset_btn"), "reset", DANGER, pygame.Rect(WINDOW_W // 2 - 240, y, 230, 44)),
+            (t("stats.back"), "back", ACCENT, pygame.Rect(WINDOW_W // 2 + 10, y, 230, 44)),
         ]
 
     def handle_stats_click(self, pos):
@@ -138,10 +139,10 @@ class StatsScreenMixin:
     def draw_stats(self):
         s = getattr(self, "stats_summary", None) or summarize(load_stats())
         self.stats_summary = s
-        title = self.font_title.render("Estadísticas", True, TEXT_BRIGHT)
+        title = self.font_title.render(t("stats.title"), True, TEXT_BRIGHT)
         self.screen.blit(title, (WINDOW_W // 2 - title.get_width() // 2, 40))
         sub = self.font_tiny.render(
-            "Partidas contra la IA  ·  se guardan solas en stats.json  ·  Esc para volver", True, TEXT_DIM
+            t("stats.subtitle"), True, TEXT_DIM
         )
         self.screen.blit(sub, (WINDOW_W // 2 - sub.get_width() // 2, 108))
 
@@ -161,15 +162,15 @@ class StatsScreenMixin:
             self.draw_confirm()
 
     def _draw_stats_cards(self, s):
-        t = s["totals"]
-        elo_sub = "provisional" if s["provisional"] else f"máximo {s['elo_peak']}"
+        tot = s["totals"]
+        elo_sub = t("stats.provisional") if s["provisional"] else t("stats.peak", elo=s["elo_peak"])
         cards = [
-            ("Partidas", str(t["played"]), TEXT_BRIGHT, ""),
-            ("Victorias", str(t["win"]), ACCENT, ""),
-            ("Empates", str(t["draw"]), ACCENT2, ""),
-            ("Derrotas", str(t["loss"]), DANGER, ""),
-            ("Puntaje", f"{t['score_pct']}%", TEXT_BRIGHT, ""),
-            ("Elo estimado", str(s["elo"]), ACCENT, elo_sub),
+            (t("stats.games"), str(tot["played"]), TEXT_BRIGHT, ""),
+            (t("stats.wins"), str(tot["win"]), ACCENT, ""),
+            (t("stats.draws"), str(tot["draw"]), ACCENT2, ""),
+            (t("stats.losses"), str(tot["loss"]), DANGER, ""),
+            (t("stats.score"), f"{tot['score_pct']}%", TEXT_BRIGHT, ""),
+            (t("stats.elo"), str(s["elo"]), ACCENT, elo_sub),
         ]
         gap = 12
         w = (WINDOW_W - 2 * STATS_X - gap * (len(cards) - 1)) // len(cards)
@@ -188,23 +189,23 @@ class StatsScreenMixin:
     def _stats_rows(self, s):
         rows = []
         for lvl, r in s["by_level"].items():
-            rows.append((str(lvl), ai_level(lvl)["name"], str(r["elo"]), r))
+            rows.append((str(lvl), level_name(lvl), str(r["elo"]), r))
         if s["stockfish"]["played"]:
-            rows.append(("SF", "Stockfish (todos)", "—", s["stockfish"]))
+            rows.append(("SF", t("stats.sf_all"), "—", s["stockfish"]))
         if s.get("chess960", {}).get("played"):
             # Ya están sumadas arriba (por nivel); esta fila es solo el detalle
-            rows.append(("960", "Chess960 (incluidas)", "—", s["chess960"]))
+            rows.append(("960", t("stats.c960_incl"), "—", s["chess960"]))
         return rows
 
     def _draw_stats_table(self, s):
         x, y = STATS_X, TABLE_TOP
-        head = self.font_med.render("Por nivel de IA", True, TEXT_COLOR)
+        head = self.font_med.render(t("stats.by_level"), True, TEXT_COLOR)
         self.screen.blit(head, (x, y - 34))
         rows = self._stats_rows(s)
         rect = pygame.Rect(x, y, TABLE_W, ROW_H * (len(rows) + 1) + 6)
         pygame.draw.rect(self.screen, PANEL_COLOR, rect, border_radius=8)
         pygame.draw.rect(self.screen, BORDER_COLOR, rect, 1, border_radius=8)
-        self._table_line([c[0] for c in TABLE_COLS], y + 4, TEXT_DIM)
+        self._table_line([t(c[0]) for c in TABLE_COLS], y + 4, TEXT_DIM)
         pygame.draw.line(self.screen, BORDER_COLOR, (x + 8, y + ROW_H), (x + TABLE_W - 8, y + ROW_H))
         for i, (lvl, name, elo, r) in enumerate(rows):
             ry = y + ROW_H * (i + 1) + 4
@@ -216,8 +217,8 @@ class StatsScreenMixin:
             )
         note_y = rect.bottom + 10
         notes = [
-            f"Elo estimado: fórmula Elo estándar con K = {K_FACTOR}, empezando en {START_ELO},",
-            f"contra el Elo asignado a cada nivel. Provisional con menos de {PROVISIONAL_GAMES} partidas.",
+            t("stats.note1", k=K_FACTOR, start=START_ELO),
+            t("stats.note2", n=PROVISIONAL_GAMES),
         ]
         for j, text in enumerate(notes):
             n = self.font_tiny.render(text, True, TEXT_DIM)
@@ -225,31 +226,32 @@ class StatsScreenMixin:
 
     def _table_line(self, cells, y, color):
         for text, (_title, cx, align) in zip(cells, TABLE_COLS):
-            t = self.font_small.render(text, True, color)
-            tx = STATS_X + cx - (t.get_width() if align == "right" else 0)
-            self.screen.blit(t, (tx, y + ROW_H // 2 - t.get_height() // 2))
+            ts = self.font_small.render(text, True, color)
+            tx = STATS_X + cx - (ts.get_width() if align == "right" else 0)
+            self.screen.blit(ts, (tx, y + ROW_H // 2 - ts.get_height() // 2))
 
     def _draw_stats_recent(self, s):
         x, y = RECENT_X, TABLE_TOP
-        head = self.font_med.render("Últimas partidas", True, TEXT_COLOR)
+        head = self.font_med.render(t("stats.recent"), True, TEXT_COLOR)
         self.screen.blit(head, (x, y - 34))
         rect = pygame.Rect(x, y, RECENT_W, 5 * 52 + 10)
         pygame.draw.rect(self.screen, PANEL_COLOR, rect, border_radius=8)
         pygame.draw.rect(self.screen, BORDER_COLOR, rect, 1, border_radius=8)
         if not s["recent"]:
-            t = self.font_small.render("Todavía no hay partidas.", True, TEXT_DIM)
-            self.screen.blit(t, (x + 14, y + 16))
-            t = self.font_tiny.render("Jugá contra la IA y aparecen acá.", True, TEXT_DIM)
-            self.screen.blit(t, (x + 14, y + 42))
+            ts = self.font_small.render(t("stats.empty1"), True, TEXT_DIM)
+            self.screen.blit(ts, (x + 14, y + 16))
+            ts = self.font_tiny.render(t("stats.empty2"), True, TEXT_DIM)
+            self.screen.blit(ts, (x + 14, y + 42))
             return
         for i, g in enumerate(s["recent"]):
             gy = y + 8 + i * 52
-            text, color = RESULT_TEXT[g["result"]]
+            key, color = RESULT_TEXT[g["result"]]
+            text = t(key)
             pygame.draw.rect(self.screen, color, (x + 10, gy + 6, 6, 36), border_radius=3)
-            t = self.font_small.render(text, True, color)
-            self.screen.blit(t, (x + 26, gy + 4))
-            rival = f"Stockfish nivel {g['level']}" if g["engine"] == "stockfish" else f"IA nivel {g['level']}"
-            detail = f"{rival}  ·  con {COLOR_TEXT[g['color']]}"
+            ts = self.font_small.render(text, True, color)
+            self.screen.blit(ts, (x + 26, gy + 4))
+            rival = t("stats.rival_sf" if g["engine"] == "stockfish" else "stats.rival_ai", level=g["level"])
+            detail = f"{rival}  ·  {t(COLOR_TEXT[g['color']])}"
             if g["time_control"]:
                 detail += f"  ·  {g['time_control']}"
             if g.get("variant") == "chess960":

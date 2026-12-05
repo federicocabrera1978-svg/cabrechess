@@ -67,6 +67,9 @@ Por Federico Cabrera.
   `SetUp`, y se vuelve a cargar con *Cargar PGN* (también un FEN 960 con *Cargar FEN*).
   La IA propia y Stockfish (con `UCI_Chess960`) juegan 960; las partidas cuentan en las
   estadísticas como las demás y se ven aparte en la fila "Chess960".
+- **Español o inglés**: en *Ajustes → Idioma* elegís *Español* o *English*; cambia al
+  instante toda la interfaz (menú, partida, análisis, puzzles, estadísticas, diálogos y
+  nombres de aperturas) y se recuerda en `settings.json`.
 - Piezas **cburnett** (las de Lichess) y ejecutables para Windows, Linux y macOS con checksum SHA-256.
 
 ## Partidas guardadas y análisis
@@ -276,7 +279,7 @@ podés invitarme un café en [Ko-fi](https://ko-fi.com/federicocabrera). ☕
 **CabreChess** is a desktop chess game written in Python with `pygame` and `python-chess`,
 inspired by Lichess.
 
-**Features:** play against a built-in AI (iterative-deepening alpha-beta with quiescence search and a per-move time limit, 3 levels, runs in a
+**Features:** Spanish or English interface (*Ajustes → Idioma → English*, remembered in `settings.json`); play against a built-in AI (iterative-deepening alpha-beta with quiescence search and a per-move time limit, 3 levels, runs in a
 background thread) as white, black or random; local 2-player mode; analysis mode with
 evaluation bar and graph; Lichess-style time controls (1+0 to 15+10) and proper
 flag-vs-insufficient-material handling; full undo (clocks, captures, eval); premoves,

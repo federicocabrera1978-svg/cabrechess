@@ -6,6 +6,20 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Idioma español / inglés (C7, parte 2)
+- En inglés ahora se traduce **toda** la interfaz: la partida (jugadores, turno,
+  relojes, «IA pensando…», promoción, barra de revisión), el **análisis** (mejor
+  jugada, evaluación), los **puzzles** (consignas, botones, temas de Lichess,
+  racha), las **estadísticas** (tarjetas, tabla, notas, últimas partidas), los
+  **diálogos** (abandonar, ofrecer tablas, reiniciar estadísticas, cargar FEN/PGN),
+  los avisos, *Partidas guardadas*, los textos de fin de partida, las categorías
+  de tiempo (Bullet/Blitz/Rapid/Classical) y los **nombres de los niveles** de la
+  IA («Aficionado» → «Amateur»).
+- Los **nombres de las aperturas** se muestran en inglés («Sicilian Defense:
+  Najdorf Variation»); el header `Opening` del PGN sigue en castellano.
+- Tests nuevos que dibujan cada pantalla en inglés y fallan si queda una palabra
+  en castellano, y que cada clave tenga los dos idiomas con los mismos campos.
+
 ### Idioma español / inglés (C7, parte 1)
 - Nuevo módulo `cabrechess/i18n.py` con un diccionario de textos
   (`{clave: {"es": ..., "en": ...}}`), la función `t(clave, **formato)` y
