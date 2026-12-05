@@ -215,6 +215,9 @@ El juego no lanza procesos, no usa internet ni motores externos y no toca el
 registro: el análisis y la IA corren dentro del mismo proceso (hay un test que lo
 verifica). Los builds se hacen sin UPX.
 
+¿Encontraste un problema de seguridad? No abras un issue público: seguí
+[SECURITY.md](SECURITY.md) para reportarlo en privado.
+
 ### Por qué Windows o el antivirus pueden marcarlo como sospechoso
 
 El ejecutable no está firmado con un certificado de firma de código (requiere una

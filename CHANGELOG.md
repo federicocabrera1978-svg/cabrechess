@@ -6,6 +6,10 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Política de seguridad
+- Nuevo `SECURITY.md` (español e inglés): versiones con soporte, cómo reportar
+  una vulnerabilidad con el reporte privado de GitHub y tiempos de respuesta.
+
 ### Topes y validación de entradas
 - **PGN**: se rechazan archivos o textos de más de 1 MB y archivos con más de
   200 partidas (se sigue abriendo la primera); la línea principal se corta a
