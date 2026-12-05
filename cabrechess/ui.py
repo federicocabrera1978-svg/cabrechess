@@ -77,6 +77,7 @@ from .endings import (
 from .engine import AI_LEVELS, DEFAULT_AI_LEVEL, SimpleEngine, ai_level, ai_time_budget
 from .puzzle_ui import PuzzleScreenMixin
 from .stats_ui import StatsScreenMixin
+from .engine_path import EnginePathError
 from .pgn import (build_pgn, default_pgn_path, write_pgn,
                   parse_pgn, parse_fen, moves_from_game, read_pgn_file)
 from .settings import load_settings, save_setting
@@ -171,6 +172,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         self.ai_engine = _cfg.get("ai_engine", "cabrechess") if self.stockfish_path else "cabrechess"
         self.sf_player = None           # StockfishPlayer (lazy, un proceso)
         self.sf_failed = False          # Stockfish falló: se juega con el motor propio
+        self.sf_bad_path = False        # ...porque la ruta no es un ejecutable válido
         self.sf_error_pending = False   # avisar la falla desde el loop principal
         self.silent = False             # True al reconstruir partidas (sin sonido)
         self.low_time_warned = set()    # colores ya avisados con reloj bajo
@@ -2166,9 +2168,10 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             if sf_player is not None:
                 try:
                     move = sf_player.play(board_copy, level, time_limit)
-                except Exception:   # noqa: BLE001 - cualquier falla del motor externo
+                except Exception as e:   # noqa: BLE001 - cualquier falla del motor externo
                     # Ruta mala, motor colgado, etc.: se sigue con el motor propio.
                     self.sf_failed = True
+                    self.sf_bad_path = isinstance(e, EnginePathError)
                     self.sf_error_pending = True
                     move = None
             if move is None or move not in board_copy.legal_moves:
@@ -2245,7 +2248,8 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         self.ai_thinking = False
         if self.sf_error_pending:
             self.sf_error_pending = False
-            self.toast("Stockfish no respondió: juega el motor propio")
+            self.toast("Ruta de Stockfish inválida: juega el motor propio" if self.sf_bad_path
+                       else "Stockfish no respondió: juega el motor propio")
         if self.game_over:      # p.ej. a la IA se le cayó la bandera
             return
         if move and move in self.board.legal_moves:

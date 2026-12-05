@@ -10,6 +10,31 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 - Nuevo `SECURITY.md` (español e inglés): versiones con soporte, cómo reportar
   una vulnerabilidad con el reporte privado de GitHub y tiempos de respuesta.
 
+### Topes y validación de entradas
+- **PGN**: se rechazan archivos o textos de más de 1 MB y archivos con más de
+  200 partidas (se sigue abriendo la primera); la línea principal se corta a
+  las 1000 medias jugadas. Un `.pgn` en Latin-1 (ChessBase viejo) o con BOM ya
+  no rompe la carga, y elegir una carpeta da un mensaje en vez de un error.
+- **FEN**: máximo 100 caracteres, solo caracteres de FEN, espacios de más
+  tolerados, y las posiciones imposibles (sin rey, peones en la última fila,
+  el bando que no mueve en jaque, etc.) se rechazan con el motivo.
+- **Ruta de Stockfish**: antes de lanzarlo se valida que sea un archivo
+  regular existente y ejecutable (en Windows, un `.exe`; nada de `.bat`), sin
+  caracteres de control; un nombre suelto se busca en el `PATH`. Se lanza
+  siempre como lista de argumentos, sin shell. Si la ruta es inválida, el
+  análisis y el rival vuelven al motor propio con el aviso
+  «Ruta de Stockfish inválida».
+
+### Seguridad del pipeline de release
+- El workflow de release genera una **atestación de procedencia** (SLSA, con
+  `actions/attest-build-provenance`) para los cuatro assets. Se verifica con
+  `gh attestation verify <archivo> -R federicocabrera1978-svg/cabrechess`.
+- Todas las actions de CI y release quedan **fijadas a un commit SHA** con la
+  versión en un comentario; Dependabot sigue actualizándolas.
+- Permisos mínimos: el release corre con `contents: read` por defecto y solo el
+  job `publish` pide `contents`, `id-token` y `attestations: write`.
+- Nuevo test `tests/test_workflows.py` que falla si una action queda sin fijar.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960
