@@ -30,6 +30,8 @@ redimensionarla y lo usa al abrir (null = según el escritorio).
 "window_maximized": true si la ventana quedó maximizada.
 "scale_mode": suave / nitido = cómo se escala el juego a la ventana ("nitido"
 usa escalas enteras 1x/2x/3x, ideal para pantallas HiDPI/4K).
+"language": es / en = idioma de la interfaz (fila "Idioma" de Ajustes; por
+defecto "es").
 """
 import json
 import os
@@ -44,7 +46,8 @@ DEFAULTS = {"stockfish_path": "", "analysis_depth": 3, "sound": True,
             "support_prompt_every": 5, "support_games": 0,
             "player_color": "white", "time_control": "3+2",
             "variant": "standard",
-            "window_size": None, "window_maximized": False, "scale_mode": "suave"}
+            "window_size": None, "window_maximized": False, "scale_mode": "suave",
+            "language": "es"}
 
 
 def data_dir():
@@ -103,6 +106,9 @@ def load_settings(path=None):
     cfg["window_maximized"] = cfg["window_maximized"] is True
     if cfg["scale_mode"] not in SCALE_MODES:
         cfg["scale_mode"] = DEFAULTS["scale_mode"]
+    from .i18n import SUPPORTED_LANGUAGES
+    if cfg["language"] not in SUPPORTED_LANGUAGES:
+        cfg["language"] = DEFAULTS["language"]
     if not isinstance(cfg["stockfish_path"], str):
         cfg["stockfish_path"] = ""
     return cfg

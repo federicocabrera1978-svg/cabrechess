@@ -21,6 +21,7 @@ from .constants import (
     WINDOW_W,
 )
 from .engine import ai_level
+from .i18n import t
 from .stats import (
     K_FACTOR,
     PROVISIONAL_GAMES,
@@ -262,7 +263,7 @@ class StatsScreenMixin:
     # ── botón del menú principal (esquina superior izquierda) ──
     def menu_stats_button(self):
         """Botón "Estadísticas" del menú: (etiqueta, rect)."""
-        return "Estadísticas", pygame.Rect(20, 20, 170, 34)
+        return t("menu.stats"), pygame.Rect(20, 20, 170, 34)
 
     def draw_menu_stats_button(self):
         label, rect = self.menu_stats_button()
