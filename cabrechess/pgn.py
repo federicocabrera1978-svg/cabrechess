@@ -56,10 +56,18 @@ def build_pgn(board, move_history_san, mode, white_name, black_name, now=None,
         # Chess960: Variant "Chess960" + FEN/SetUp siempre (también la 518, que
         # es la posición clásica pero con reglas de enroque 960).
         game.setup(root)
-        game.headers["FEN"] = root.fen()
-        game.headers["SetUp"] = "1"
+        game.headers["Variant"] = "Chess960"
     elif root.fen() != chess.STARTING_FEN:
         game.setup(root)
+    if root.chess960 or root.fen() != chess.STARTING_FEN:
+        # Orden de los headers como Lichess y el estándar PGN: Variant, SetUp
+        # y después FEN (al final de la cabecera).
+        for key in ("Variant", "SetUp", "FEN"):
+            game.headers.pop(key, None)
+        if root.chess960:
+            game.headers["Variant"] = "Chess960"
+        game.headers["SetUp"] = "1"
+        game.headers["FEN"] = root.fen()
 
     node = game
     replay = root.copy(stack=False)
