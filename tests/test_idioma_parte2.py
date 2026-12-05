@@ -199,8 +199,11 @@ def test_analisis_en_ingles(game):
 
 
 def test_partidas_guardadas_en_ingles(game):
+    game.start_game("pvp")
+    _play(game, ["e2e4", "c7c5", "f2f3", "e7e5", "g2g4", "d8h4"])    # se guarda sola
     i18n.set_language("en")
     game.open_saved_games()
+    assert game.saved_games
     log = _spy(game)
     game.draw()
     assert "Saved games" in log

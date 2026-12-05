@@ -73,7 +73,8 @@ from .endings import (
     flag_end,
     resign_end,
 )
-from .i18n import LANGUAGE_NAMES, SUPPORTED_LANGUAGES, get_language, level_name, set_language, t
+from .i18n import (LANGUAGE_NAMES, SUPPORTED_LANGUAGES, get_language, level_name, opening_name,
+                   set_language, t)
 from .engine import AI_LEVELS, DEFAULT_AI_LEVEL, SimpleEngine, ai_time_budget
 from .puzzle_ui import PuzzleScreenMixin
 from .stats_ui import StatsScreenMixin
@@ -2756,7 +2757,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             if sel:
                 pygame.draw.rect(self.screen, ACCENT, rect, 2, border_radius=5)
             date = g["played_at"].replace("T", " ")[:16]
-            opening = f'{g["eco"]} {g["opening"]}'.strip() or "—"
+            opening = f'{g["eco"]} {opening_name(g["opening"] or "")}'.strip() or "—"
             values = [date, t(f"saved.mode_{g['mode']}") if g["mode"] in self.MODE_NAMES else g["mode"],
                       self._result_label(g), opening]
             for (_, dx), val in zip(cols, values):
