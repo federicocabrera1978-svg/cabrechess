@@ -6,6 +6,13 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-05
+
+### Idiomas y seguridad
+
+Interfaz completa en español e inglés, Chess960 con posición a elección,
+topes de entrada y atestación de procedencia en el release.
+
 ### Kit para itch.io (sin publicar)
 - Nueva carpeta `docs/itchio/` con todo para armar la página de itch.io:
   textos en español e inglés (descripción corta y larga, tags, «$0 or donate»
@@ -561,7 +568,8 @@ Primera versión publicada.
   (regla FIDE 6.9).
 - Las partículas de jaque no aparecían si el rey estaba en a1.
 
-[Unreleased]: https://github.com/federicocabrera1978-svg/cabrechess/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/federicocabrera1978-svg/cabrechess/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.7.0
 [1.6.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.6.0
 [1.5.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.5.0
 [1.4.0]: https://github.com/federicocabrera1978-svg/cabrechess/releases/tag/v1.4.0

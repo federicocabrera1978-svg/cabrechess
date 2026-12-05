@@ -9,8 +9,8 @@ salen en la última versión publicada.
 
 | Versión | Soporte de seguridad |
 | ------- | -------------------- |
-| 1.6.x (última) | ✅ Sí |
-| < 1.6   | ❌ No: actualizá a la última desde [Releases](https://github.com/federicocabrera1978-svg/cabrechess/releases) |
+| 1.7.x (última) | ✅ Sí |
+| < 1.7   | ❌ No: actualizá a la última desde [Releases](https://github.com/federicocabrera1978-svg/cabrechess/releases) |
 
 Cuando salga una versión nueva, la anterior deja de recibir parches.
 
@@ -67,8 +67,8 @@ La política de firma de código está en [CODE_SIGNING_POLICY.md](CODE_SIGNING_
 
 | Version | Security fixes |
 | ------- | -------------- |
-| 1.6.x (latest) | ✅ Yes |
-| < 1.6   | ❌ No, please upgrade from [Releases](https://github.com/federicocabrera1978-svg/cabrechess/releases) |
+| 1.7.x (latest) | ✅ Yes |
+| < 1.7   | ❌ No, please upgrade from [Releases](https://github.com/federicocabrera1978-svg/cabrechess/releases) |
 
 Only the latest release gets security fixes.
 
