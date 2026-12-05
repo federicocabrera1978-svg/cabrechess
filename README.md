@@ -207,9 +207,22 @@ shasum -a 256 -c CabreChess-macos-arm64.dmg.sha256
 macOS puede avisar que la app no está firmada (igual que SmartScreen en Windows).
 En ese caso: clic derecho → Abrir, o *Ajustes del Sistema → Privacidad y seguridad*.
 
+**Verificar la procedencia (atestación de build)**
+
+Desde la próxima versión, cada asset del release lleva una atestación de procedencia
+firmada (SLSA, vía GitHub Artifact Attestations) que prueba que se compiló en GitHub
+Actions a partir de este repositorio. Con la [CLI de GitHub](https://cli.github.com/):
+
+```
+gh attestation verify CabreChess.exe -R federicocabrera1978-svg/cabrechess
+```
+
 El juego no lanza procesos, no usa internet ni motores externos y no toca el
 registro: el análisis y la IA corren dentro del mismo proceso (hay un test que lo
 verifica). Los builds se hacen sin UPX.
+
+¿Encontraste un problema de seguridad? No abras un issue público: seguí
+[SECURITY.md](SECURITY.md) para reportarlo en privado.
 
 ### Por qué Windows o el antivirus pueden marcarlo como sospechoso
 

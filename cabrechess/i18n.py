@@ -186,6 +186,8 @@ TEXTS = {
     "toast.draw_declined": {"es": "Tablas rechazadas", "en": "Draw declined"},
     "toast.sf_failed": {"es": "Stockfish no respondió: juega el motor propio",
                         "en": "Stockfish didn't respond: the built-in engine plays"},
+    "toast.sf_bad_path": {"es": "Ruta de Stockfish inválida: juega el motor propio",
+                          "en": "Invalid Stockfish path: the built-in engine plays"},
     "toast.saved_to": {"es": "Guardado: {path}", "en": "Saved: {path}"},
     "toast.save_failed": {"es": "No se pudo guardar: {error}", "en": "Couldn't save: {error}"},
     "toast.history_failed": {"es": "No se pudo guardar en el historial: {error}",
