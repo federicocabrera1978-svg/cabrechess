@@ -17,7 +17,15 @@ import chess
 import chess.engine
 
 from .constants import STOCKFISH_SKILL as SKILL_BY_LEVEL
+from .engine_path import engine_command
+
 DEFAULT_SKILL_LEVEL = 3
+
+
+def open_engine(path):
+    """Arranca el motor UCI con una lista de argumentos (nunca vía shell).
+    Lanza EnginePathError (un OSError) si la ruta no es un ejecutable válido."""
+    return chess.engine.SimpleEngine.popen_uci(engine_command(path))
 
 
 def skill_for_level(level):
@@ -34,7 +42,7 @@ class StockfishBackend:
     def analyse(self, board, depth=None):
         """Devuelve (score_cp_blancas, mate_en, jugada) como SimpleEngine.analyse."""
         if self._engine is None:
-            self._engine = chess.engine.SimpleEngine.popen_uci(self.path)
+            self._engine = open_engine(self.path)
         info = self._engine.analyse(board, chess.engine.Limit(time=self.time_limit))
         pov = info["score"].white()
         move = (info.get("pv") or [None])[0]
@@ -62,7 +70,7 @@ class StockfishPlayer:
         Lanza OSError / chess.engine.EngineError si el motor no anda."""
         with self._lock:
             if self._engine is None:
-                self._engine = chess.engine.SimpleEngine.popen_uci(self.path)
+                self._engine = open_engine(self.path)
                 self._skill = None
             skill = skill_for_level(level)
             if skill != self._skill and "Skill Level" in self._engine.options:
