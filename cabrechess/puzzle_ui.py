@@ -29,6 +29,7 @@ from .constants import (
     WINDOW_W,
 )
 from .sounds import sound_for_move
+from .i18n import t
 from .sprites import make_piece_sprite
 from .puzzles import (
     PuzzleSession,
@@ -45,13 +46,14 @@ PUZZLE_REPLY_DELAY = 0.5  # segundos antes de la respuesta automática del rival
 HINT_COLOR = (81, 150, 200)
 SOLUTION_ARROW = (21, 120, 27, 170)
 
+# estado -> (clave de i18n, color)
 FEEDBACK = {
-    "start": ("Encontrá la mejor jugada", TEXT_COLOR),
-    "correct": ("¡Correcto! Seguí…", ACCENT),
-    "wrong": ("No es la jugada. Probá otra vez", DANGER),
-    "solved": ("¡Correcto! Puzzle resuelto", ACCENT),
-    "solution": ("Esta era la jugada", HINT_COLOR),
-    "hint": ("Pista: mové la pieza marcada", HINT_COLOR),
+    "start": ("puzzle.start", TEXT_COLOR),
+    "correct": ("puzzle.correct", ACCENT),
+    "wrong": ("puzzle.wrong", DANGER),
+    "solved": ("puzzle.solved", ACCENT),
+    "solution": ("puzzle.solution", HINT_COLOR),
+    "hint": ("puzzle.hint_text", HINT_COLOR),
 }
 
 
@@ -71,7 +73,7 @@ class PuzzleScreenMixin:
         """Abre el puzzle del día (o uno dado / al azar si daily=False)."""
         puzzles = self.puzzle_list()
         if not puzzles:
-            self.toast("No se encontraron los puzzles")
+            self.toast(t("puzzle.not_found"))
             return False
         self.puzzle_progress = load_progress()
         self.puzzle_today = today or datetime.date.today()
@@ -174,11 +176,11 @@ class PuzzleScreenMixin:
     # ── layout (una sola definición para dibujo y clics) ──
     def puzzle_buttons(self):
         specs = [
-            ("Pista", "hint", ACCENT2),
-            ("Ver solución", "solution", (200, 180, 80)),
-            ("Otro puzzle", "next", ACCENT),
-            ("Puzzle del día", "daily", ACCENT),
-            ("Menú", "menu", TEXT_COLOR),
+            (t("puzzle.hint"), "hint", ACCENT2),
+            (t("puzzle.show_solution"), "solution", (200, 180, 80)),
+            (t("puzzle.next"), "next", ACCENT),
+            (t("puzzle.daily"), "daily", ACCENT),
+            (t("puzzle.menu"), "menu", TEXT_COLOR),
         ]
         x, w, h = PANEL_X + 15, PANEL_W - 40, 38
         y0 = BOARD_Y + BOARD_SIZE - len(specs) * (h + 8) - 8
@@ -259,32 +261,33 @@ class PuzzleScreenMixin:
         pygame.draw.rect(self.screen, PANEL_COLOR, panel, border_radius=8)
         pygame.draw.rect(self.screen, BORDER_COLOR, panel, 1, border_radius=8)
         x, y = PANEL_X + 15, BOARD_Y + 14
-        title = "Puzzle del día" if self.puzzle_daily else "Puzzle"
+        title = t("puzzle.daily") if self.puzzle_daily else t("puzzle.title")
         self.screen.blit(self.font_large.render(title, True, TEXT_BRIGHT), (x, y))
         y += 40
-        side = "Blancas" if s.player_color == chess.WHITE else "Negras"
-        self.screen.blit(self.font_med.render(f"Juegan {side}", True, TEXT_COLOR), (x, y))
+        side = t("puzzle.to_move_white") if s.player_color == chess.WHITE else t("puzzle.to_move_black")
+        self.screen.blit(self.font_med.render(side, True, TEXT_COLOR), (x, y))
         y += 32
-        self.screen.blit(self.font_small.render(f"Rating: {p.rating}", True, ACCENT2), (x, y))
+        self.screen.blit(self.font_small.render(t("puzzle.rating", rating=p.rating), True, ACCENT2), (x, y))
         y += 24
         themes = ", ".join(p.theme_labels())
-        for line in self._wrap(f"Temas: {themes}", PANEL_W - 45):
+        for line in self._wrap(t("puzzle.themes", themes=themes), PANEL_W - 45):
             self.screen.blit(self.font_small.render(line, True, TEXT_COLOR), (x, y))
             y += 20
         y += 16
-        text, color = FEEDBACK.get(self.puzzle_feedback, FEEDBACK["start"])
+        key, color = FEEDBACK.get(self.puzzle_feedback, FEEDBACK["start"])
+        text = t(key)
         fb = pygame.Rect(x - 5, y, PANEL_W - 30, 40)
         pygame.draw.rect(self.screen, (38, 37, 34), fb, border_radius=6)
         pygame.draw.rect(self.screen, color, fb, 2, border_radius=6)
-        t = self.font_med.render(text, True, color)
-        self.screen.blit(t, (fb.x + 10, fb.centery - t.get_height() // 2))
+        fs = self.font_med.render(text, True, color)
+        self.screen.blit(fs, (fb.x + 10, fb.centery - fs.get_height() // 2))
         y += 58
         prog = self.puzzle_progress
         total = len(self.puzzle_list())
         solved = len([i for i in prog["solved"] if i in {q.id for q in self.puzzle_list()}])
         stats = [
-            f"Racha: {current_streak(prog, self.puzzle_today)} día(s)  ·  mejor: {prog['best_streak']}",
-            f"Resueltos: {solved} de {total}",
+            t("puzzle.streak", current=current_streak(prog, self.puzzle_today), best=prog["best_streak"]),
+            t("puzzle.solved_count", solved=solved, total=total),
         ]
         for line in stats:
             self.screen.blit(self.font_small.render(line, True, TEXT_DIM), (x, y))
@@ -298,10 +301,10 @@ class PuzzleScreenMixin:
             lbl = self.font_small.render(label, True, TEXT_BRIGHT if hovered else TEXT_COLOR)
             self.screen.blit(lbl, (rect.centerx - lbl.get_width() // 2, rect.centery - lbl.get_height() // 2))
 
-        credit = self.font_tiny.render(f"Puzzle {p.id} · base de Lichess (CC0)", True, TEXT_DIM)
+        credit = self.font_tiny.render(t("puzzle.credit", id=p.id), True, TEXT_DIM)
         self.screen.blit(credit, (BOARD_X, BOARD_Y + BOARD_SIZE + 10))
         self.screen.blit(
-            self.font_tiny.render("H pista · S solución · N otro · Esc menú", True, TEXT_DIM),
+            self.font_tiny.render(t("puzzle.keys"), True, TEXT_DIM),
             (BOARD_X + BOARD_SIZE - 230, BOARD_Y + BOARD_SIZE + 10),
         )
         if self.pgn_saved_msg and (time.time() - self.pgn_saved_time) < 3:
@@ -325,7 +328,7 @@ class PuzzleScreenMixin:
     # ── botón del menú principal (esquina superior derecha) ──
     def menu_puzzle_button(self):
         """Botón "Puzzle del día" del menú: (etiqueta, rect)."""
-        return "Puzzle del día", pygame.Rect(WINDOW_W - 190, 20, 170, 34)
+        return t("menu.puzzle"), pygame.Rect(WINDOW_W - 190, 20, 170, 34)
 
     def draw_menu_puzzle_button(self):
         label, rect = self.menu_puzzle_button()

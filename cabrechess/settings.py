@@ -30,6 +30,8 @@ redimensionarla y lo usa al abrir (null = según el escritorio).
 "window_maximized": true si la ventana quedó maximizada.
 "scale_mode": suave / nitido = cómo se escala el juego a la ventana ("nitido"
 usa escalas enteras 1x/2x/3x, ideal para pantallas HiDPI/4K).
+"language": es / en = idioma de la interfaz (fila "Idioma" de Ajustes; por
+defecto "es").
 """
 import json
 import os
@@ -43,8 +45,9 @@ DEFAULTS = {"stockfish_path": "", "analysis_depth": 3, "sound": True,
             "board_theme": "marron", "ai_engine": "cabrechess",
             "support_prompt_every": 5, "support_games": 0,
             "player_color": "white", "time_control": "3+2",
-            "variant": "standard",
-            "window_size": None, "window_maximized": False, "scale_mode": "suave"}
+            "variant": "standard", "chess960_position": None,
+            "window_size": None, "window_maximized": False, "scale_mode": "suave",
+            "language": "es"}
 
 
 def data_dir():
@@ -87,6 +90,10 @@ def load_settings(path=None):
         cfg["player_color"] = DEFAULTS["player_color"]
     if cfg["variant"] not in VARIANTS:
         cfg["variant"] = DEFAULTS["variant"]
+    # Posición Chess960 fija (0-959) o None = al azar en cada partida
+    pos = cfg["chess960_position"]
+    if isinstance(pos, bool) or not isinstance(pos, int) or not 0 <= pos < 960:
+        cfg["chess960_position"] = None
     from .clock import parse_time_control
     if parse_time_control(cfg["time_control"]) is None:
         cfg["time_control"] = DEFAULTS["time_control"]
@@ -103,6 +110,9 @@ def load_settings(path=None):
     cfg["window_maximized"] = cfg["window_maximized"] is True
     if cfg["scale_mode"] not in SCALE_MODES:
         cfg["scale_mode"] = DEFAULTS["scale_mode"]
+    from .i18n import SUPPORTED_LANGUAGES
+    if cfg["language"] not in SUPPORTED_LANGUAGES:
+        cfg["language"] = DEFAULTS["language"]
     if not isinstance(cfg["stockfish_path"], str):
         cfg["stockfish_path"] = ""
     return cfg

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Textos de fin de partida (en castellano) a partir del motivo y el resultado."""
+"""Textos de fin de partida (en el idioma elegido) a partir del motivo y el resultado."""
 import chess
+
+from .i18n import t
 
 # Código de terminación -> (ícono, texto). {g} = "Ganan las blancas/negras".
 _TEXTS = {
@@ -30,19 +32,23 @@ AI_DRAW_EVEN_MIN_MOVE = 30
 
 
 def winner_text(result):
-    return {"1-0": "Ganan las blancas", "0-1": "Ganan las negras"}.get(result, "")
+    key = {"1-0": "end.white_wins", "0-1": "end.black_wins"}.get(result)
+    return t(key) if key else ""
 
 
 def end_title(termination, result):
     """Frase principal, p. ej. "¡Jaque mate! Ganan las blancas"."""
-    _icon, text = _TEXTS.get(termination, ("draw", "Partida terminada"))
-    return text.format(g=winner_text(result)).strip()
+    if termination in _TEXTS:
+        text = t(f"end.{termination}")
+    else:
+        text = t("end.game_over")
+    return text.replace("{g}", winner_text(result)).strip()
 
 
 def end_message(termination, result):
     """Mensaje para el panel: "icono\\ntítulo\\nsubtítulo"."""
     icon, _ = _TEXTS.get(termination, ("draw", ""))
-    sub = _SUBTITLES.get(termination, f"Resultado: {result}")
+    sub = t("end.timeout_draw_sub") if termination in _SUBTITLES else t("end.result", result=result)
     return f"{icon}\n{end_title(termination, result)}\n{sub}"
 
 

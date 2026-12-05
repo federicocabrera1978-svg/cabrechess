@@ -14,6 +14,83 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
   portada 630x500, capturas en inglés y el checklist paso a paso.
 - Nuevo `tools/itchio_assets.py` que genera la portada y las capturas sin pantalla.
 
+### README con GIF y capturas nuevas
+- GIF animado de una partida contra la IA arriba del README (`docs/cabrechess.gif`,
+  ~0,25 MB) y capturas regeneradas del menú, la partida, el análisis, el puzzle
+  del día, Chess960, las estadísticas y el tiempo agotado.
+- Nuevo `tools/capturas_readme.py`: genera el GIF y las capturas sin pantalla
+  (driver SDL dummy + Pillow/ffmpeg), de forma determinista.
+
+### Chess960 completo
+- **Elegir la posición** en la fila *Variante* del menú: **Azar** (una distinta
+  cada partida), **−** / **+** para recorrerlas o clic en el número para
+  escribir una de 0 a 959. Se guarda en `settings.json`
+  (`chess960_position`, `null` = azar); un valor fuera de rango vuelve a azar.
+  La línea de info del menú muestra la posición elegida.
+- **Análisis en 960**: con *Chess960* elegido, el botón *Análisis* del menú
+  abre un tablero 960 (en la posición elegida o al azar), con el motor y las
+  reglas de enroque 960.
+- **Headers PGN**: `Variant "Chess960"`, `SetUp "1"` y `FEN` salen en ese orden
+  (estándar PGN / Lichess); una posición clásica con FEN lleva `SetUp` antes de
+  `FEN`. Un PGN de otro programa con FEN 960 pero sin `Variant` se corrige solo
+  al cargarlo, para que los enroques se lean bien.
+
+### Idioma español / inglés (C7, parte 2)
+- En inglés ahora se traduce **toda** la interfaz: la partida (jugadores, turno,
+  relojes, «IA pensando…», promoción, barra de revisión), el **análisis** (mejor
+  jugada, evaluación), los **puzzles** (consignas, botones, temas de Lichess,
+  racha), las **estadísticas** (tarjetas, tabla, notas, últimas partidas), los
+  **diálogos** (abandonar, ofrecer tablas, reiniciar estadísticas, cargar FEN/PGN),
+  los avisos, *Partidas guardadas*, los textos de fin de partida, las categorías
+  de tiempo (Bullet/Blitz/Rapid/Classical) y los **nombres de los niveles** de la
+  IA («Aficionado» → «Amateur»).
+- Los **nombres de las aperturas** se muestran en inglés («Sicilian Defense:
+  Najdorf Variation»); el header `Opening` del PGN sigue en castellano.
+- Tests nuevos que dibujan cada pantalla en inglés y fallan si queda una palabra
+  en castellano, y que cada clave tenga los dos idiomas con los mismos campos.
+
+### Idioma español / inglés (C7, parte 1)
+- Nuevo módulo `cabrechess/i18n.py` con un diccionario de textos
+  (`{clave: {"es": ..., "en": ...}}`), la función `t(clave, **formato)` y
+  `set_language` / `get_language`. Si falta una traducción se usa el español
+  y, si tampoco está, la clave.
+- Nueva fila **Idioma** en Ajustes: **Español** / **English**. Cambia al
+  instante y se guarda en `settings.json` (`language`, por defecto `"es"`;
+  un valor desconocido vuelve a español).
+- El **menú principal** y la pantalla de **Ajustes** ya se muestran en el
+  idioma elegido (botones, filas de opciones, temas del tablero, pie de
+  versión). La partida, el análisis, los puzzles y las estadísticas se
+  traducen en la parte 2.
+
+### Política de seguridad
+- Nuevo `SECURITY.md` (español e inglés): versiones con soporte, cómo reportar
+  una vulnerabilidad con el reporte privado de GitHub y tiempos de respuesta.
+
+### Topes y validación de entradas
+- **PGN**: se rechazan archivos o textos de más de 1 MB y archivos con más de
+  200 partidas (se sigue abriendo la primera); la línea principal se corta a
+  las 1000 medias jugadas. Un `.pgn` en Latin-1 (ChessBase viejo) o con BOM ya
+  no rompe la carga, y elegir una carpeta da un mensaje en vez de un error.
+- **FEN**: máximo 100 caracteres, solo caracteres de FEN, espacios de más
+  tolerados, y las posiciones imposibles (sin rey, peones en la última fila,
+  el bando que no mueve en jaque, etc.) se rechazan con el motivo.
+- **Ruta de Stockfish**: antes de lanzarlo se valida que sea un archivo
+  regular existente y ejecutable (en Windows, un `.exe`; nada de `.bat`), sin
+  caracteres de control; un nombre suelto se busca en el `PATH`. Se lanza
+  siempre como lista de argumentos, sin shell. Si la ruta es inválida, el
+  análisis y el rival vuelven al motor propio con el aviso
+  «Ruta de Stockfish inválida».
+
+### Seguridad del pipeline de release
+- El workflow de release genera una **atestación de procedencia** (SLSA, con
+  `actions/attest-build-provenance`) para los cuatro assets. Se verifica con
+  `gh attestation verify <archivo> -R federicocabrera1978-svg/cabrechess`.
+- Todas las actions de CI y release quedan **fijadas a un commit SHA** con la
+  versión en un comentario; Dependabot sigue actualizándolas.
+- Permisos mínimos: el release corre con `contents: read` por defecto y solo el
+  job `publish` pide `contents`, `id-token` y `attestations: write`.
+- Nuevo test `tests/test_workflows.py` que falla si una action queda sin fijar.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960

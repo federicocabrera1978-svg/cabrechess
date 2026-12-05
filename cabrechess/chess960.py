@@ -47,7 +47,8 @@ def variant_label(board):
     if board is None or not board.chess960:
         return ""
     n = position_number(board)
-    return "Chess960" if n is None else f"Chess960 · posición {n}"
+    from .i18n import t
+    return "Chess960" if n is None else t("variant.position", n=n)
 
 
 def castling_squares(board, move):
@@ -85,3 +86,50 @@ def fen_is_chess960(board):
     """True si un tablero cargado por FEN necesita reglas de Chess960 (derechos
     de enroque con torres o rey fuera de sus casillas clásicas)."""
     return bool(board.castling_rights) and board.has_chess960_castling_rights()
+
+
+_HEADER_RE = None
+
+
+def ensure_variant_header(text):
+    """PGN de otros programas que traen ``[FEN ...]`` de una posición 960 pero
+    no ``[Variant "Chess960"]``: se agrega el header (antes de la primera
+    jugada) para que el enroque se lea con reglas 960. Si ya tiene Variant, o
+    el FEN no es 960 o no se puede leer, devuelve el texto tal cual."""
+    import re
+    global _HEADER_RE
+    if _HEADER_RE is None:
+        _HEADER_RE = re.compile(r'^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]\s*$')
+    if not isinstance(text, str):
+        return text
+    lines = text.splitlines(keepends=True)
+    headers, last = {}, None
+    for i, line in enumerate(lines):
+        m = _HEADER_RE.match(line)
+        if m:
+            headers[m.group(1)] = m.group(2)
+            last = i
+        elif line.strip() and last is not None:
+            break               # terminó el bloque de headers de la primera partida
+        elif line.strip():
+            return text         # no arranca con headers
+    if "Variant" in headers or "FEN" not in headers or last is None:
+        return text
+    try:
+        board = chess.Board(headers["FEN"])
+    except ValueError:
+        try:
+            board = chess.Board(headers["FEN"], chess960=True)
+        except ValueError:
+            return text
+        return _insert_variant(lines, last)
+    if not fen_is_chess960(board):
+        return text
+    return _insert_variant(lines, last)
+
+
+def _insert_variant(lines, last):
+    nl = "\r\n" if lines[last].endswith("\r\n") else "\n"
+    if not lines[last].endswith(("\n", "\r")):
+        lines[last] += nl
+    return "".join(lines[:last + 1] + [f'[Variant "Chess960"]{nl}'] + lines[last + 1:])
