@@ -254,12 +254,12 @@ def test_variante_invalida_en_settings(tmp_path):
     assert load_settings(p)["variant"] == "standard"
 
 
-def test_partida_nueva_960_en_pvp_y_vs_ia_pero_no_en_analisis(game):
+def test_partida_nueva_960_en_pvp_vs_ia_y_analisis(game):
     game.set_variant("chess960", save=False)
     game.start_game("pvp")
     assert game.board.chess960 and chess960.position_number(game.board) is not None
-    game.start_game("analysis")
-    assert not game.board.chess960
+    game.start_game("analysis")             # Análisis desde el menú también es 960
+    assert game.board.chess960
     game.player_color_choice = "white"
     game.start_game("vsai")
     assert game.board.chess960

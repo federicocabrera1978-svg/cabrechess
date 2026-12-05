@@ -6,6 +6,20 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Chess960 completo
+- **Elegir la posición** en la fila *Variante* del menú: **Azar** (una distinta
+  cada partida), **−** / **+** para recorrerlas o clic en el número para
+  escribir una de 0 a 959. Se guarda en `settings.json`
+  (`chess960_position`, `null` = azar); un valor fuera de rango vuelve a azar.
+  La línea de info del menú muestra la posición elegida.
+- **Análisis en 960**: con *Chess960* elegido, el botón *Análisis* del menú
+  abre un tablero 960 (en la posición elegida o al azar), con el motor y las
+  reglas de enroque 960.
+- **Headers PGN**: `Variant "Chess960"`, `SetUp "1"` y `FEN` salen en ese orden
+  (estándar PGN / Lichess); una posición clásica con FEN lleva `SetUp` antes de
+  `FEN`. Un PGN de otro programa con FEN 960 pero sin `Variant` se corrige solo
+  al cargarlo, para que los enroques se lean bien.
+
 ### Idioma español / inglés (C7, parte 2)
 - En inglés ahora se traduce **toda** la interfaz: la partida (jugadores, turno,
   relojes, «IA pensando…», promoción, barra de revisión), el **análisis** (mejor

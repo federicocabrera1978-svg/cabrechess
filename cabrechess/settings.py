@@ -45,7 +45,7 @@ DEFAULTS = {"stockfish_path": "", "analysis_depth": 3, "sound": True,
             "board_theme": "marron", "ai_engine": "cabrechess",
             "support_prompt_every": 5, "support_games": 0,
             "player_color": "white", "time_control": "3+2",
-            "variant": "standard",
+            "variant": "standard", "chess960_position": None,
             "window_size": None, "window_maximized": False, "scale_mode": "suave",
             "language": "es"}
 
@@ -90,6 +90,10 @@ def load_settings(path=None):
         cfg["player_color"] = DEFAULTS["player_color"]
     if cfg["variant"] not in VARIANTS:
         cfg["variant"] = DEFAULTS["variant"]
+    # Posición Chess960 fija (0-959) o None = al azar en cada partida
+    pos = cfg["chess960_position"]
+    if isinstance(pos, bool) or not isinstance(pos, int) or not 0 <= pos < 960:
+        cfg["chess960_position"] = None
     from .clock import parse_time_control
     if parse_time_control(cfg["time_control"]) is None:
         cfg["time_control"] = DEFAULTS["time_control"]
