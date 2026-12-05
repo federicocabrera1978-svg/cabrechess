@@ -160,5 +160,6 @@ def opening_for_board(board):
 
 def opening_label(board):
     """Texto corto para la UI, p. ej. "B20 · Defensa Siciliana", o ""."""
+    from .i18n import opening_name
     hit = opening_for_board(board)
-    return f"{hit[0]} · {hit[1]}" if hit else ""
+    return f"{hit[0]} · {opening_name(hit[1])}" if hit else ""

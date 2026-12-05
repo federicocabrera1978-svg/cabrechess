@@ -47,7 +47,8 @@ def variant_label(board):
     if board is None or not board.chess960:
         return ""
     n = position_number(board)
-    return "Chess960" if n is None else f"Chess960 · posición {n}"
+    from .i18n import t
+    return "Chess960" if n is None else t("variant.position", n=n)
 
 
 def castling_squares(board, move):
