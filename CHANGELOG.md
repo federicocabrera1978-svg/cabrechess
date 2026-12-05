@@ -6,6 +6,13 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### README con GIF y capturas nuevas
+- GIF animado de una partida contra la IA arriba del README (`docs/cabrechess.gif`,
+  ~0,25 MB) y capturas regeneradas del menú, la partida, el análisis, el puzzle
+  del día, Chess960, las estadísticas y el tiempo agotado.
+- Nuevo `tools/capturas_readme.py`: genera el GIF y las capturas sin pantalla
+  (driver SDL dummy + Pillow/ffmpeg), de forma determinista.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960
