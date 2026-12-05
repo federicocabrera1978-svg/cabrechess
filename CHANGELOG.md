@@ -21,6 +21,16 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
   análisis y el rival vuelven al motor propio con el aviso
   «Ruta de Stockfish inválida».
 
+### Seguridad del pipeline de release
+- El workflow de release genera una **atestación de procedencia** (SLSA, con
+  `actions/attest-build-provenance`) para los cuatro assets. Se verifica con
+  `gh attestation verify <archivo> -R federicocabrera1978-svg/cabrechess`.
+- Todas las actions de CI y release quedan **fijadas a un commit SHA** con la
+  versión en un comentario; Dependabot sigue actualizándolas.
+- Permisos mínimos: el release corre con `contents: read` por defecto y solo el
+  job `publish` pide `contents`, `id-token` y `attestations: write`.
+- Nuevo test `tests/test_workflows.py` que falla si una action queda sin fijar.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960
