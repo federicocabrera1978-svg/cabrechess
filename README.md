@@ -17,6 +17,10 @@ Por Federico Cabrera.
 *[English version below](#english)*
 
 <p align="center">
+  <img src="docs/cabrechess.gif" alt="Partida contra la IA: clic, jugadas legales, animación y jaque mate" width="720">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/menu.png" alt="Menú principal" width="48%">
   <img src="docs/screenshots/partida.png" alt="Partida en curso" width="48%">
 </p>
@@ -28,6 +32,12 @@ Por Federico Cabrera.
   <img src="docs/screenshots/chess960.png" alt="Partida Chess960 (posición 237): el rey negro marca el enroque largo" width="48%">
   <img src="docs/screenshots/estadisticas.png" alt="Estadísticas locales contra la IA" width="48%">
 </p>
+<p align="center">
+  <img src="docs/screenshots/analisis.png" alt="Modo análisis: mejor jugada, barra y gráfico de evaluación" width="48%">
+  <img src="docs/screenshots/puzzle_del_dia.png" alt="Puzzle del día de la base de Lichess" width="48%">
+</p>
+
+<sub>El GIF y las capturas se generan sin pantalla con `python tools/capturas_readme.py`.</sub>
 
 ## Funcionalidades
 
