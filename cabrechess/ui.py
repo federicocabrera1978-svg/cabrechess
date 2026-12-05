@@ -61,7 +61,7 @@ from .display import (
 )
 from .analysis import Analyzer
 from .animation import plan_animation
-from .chess960 import (VARIANT_LABELS, castling_move_to, castling_squares,
+from .chess960 import (VARIANT_LABELS, castling_move_to, castling_squares, ensure_variant_header,
                        new_board as new_chess960_board, variant_label)
 from .review import MARK_COLORS, GameReview
 from .database import GameDB
@@ -164,6 +164,8 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         self.player_color_choice = _cfg.get("player_color", "white")
         # Chess960 (B11, parte 2): variante de las partidas nuevas vs IA / PvP.
         self.variant = _cfg.get("variant", "standard")
+        # Posición 960 de las partidas nuevas: número 0-959 o None (al azar)
+        self.chess960_position = _cfg.get("chess960_position")
         # Apoyar en Ko-fi: aviso discreto tras una partida, cada N partidas.
         self.support_prompt_every = _cfg.get("support_prompt_every", 5)
         self.support_games = _cfg.get("support_games", 0)
@@ -671,8 +673,11 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
         else:
             who = t("menu.ai_info", level=self.ai_level, name=level_name(self.ai_level))
         info_y = self.menu_option_rows()[-1][1] + 34
-        inc_surf = self.font_tiny.render(
-            f"{who}  ·  {self.time_control_text()}", True, TEXT_DIM)
+        info = f"{who}  ·  {self.time_control_text()}"
+        if self.variant == "chess960":
+            info += "  ·  " + (t("variant.menu_info_random") if self.chess960_position is None
+                               else t("variant.menu_info", n=self.chess960_position))
+        inc_surf = self.font_tiny.render(info, True, TEXT_DIM)
         self.screen.blit(inc_surf, (WINDOW_W//2 - inc_surf.get_width()//2, info_y))
 
         # Ajustes (esquina inferior izquierda, simétrico a Ko-fi)
@@ -765,9 +770,11 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
              row(MENU_ROW_Y[2], self.time_control_specs(), 54,
                  (self.time_selected, self.time_increment))),
         ]
-        rows.append((t("menu.variant"), MENU_ROW_Y[3], ACCENT2,
-                     row(MENU_ROW_Y[3], [(t(f"variant.{v}"), v) for v in ("standard", "chess960")],
-                         100, self.variant)))
+        variant_opts = row(MENU_ROW_Y[3], [(t(f"variant.{v}"), v) for v in ("standard", "chess960")],
+                           100, self.variant)
+        if self.variant == "chess960":
+            variant_opts += self.chess960_position_options(variant_opts[-1][1].right + 14, MENU_ROW_Y[3])
+        rows.append((t("menu.variant"), MENU_ROW_Y[3], ACCENT2, variant_opts))
         setters = [lambda v: setattr(self, "ai_level", v),
                    self.set_player_color,
                    self.set_time_control,
@@ -779,8 +786,81 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             setters.append(self.set_ai_engine)
         return [(*r, setter) for r, setter in zip(rows, setters)]
 
+    def chess960_position_options(self, x, y):
+        """Selector de posición 960 en la fila Variante: Azar · − · Nº · +.
+        Los valores son tuplas ("pos", acción) que atiende set_variant."""
+        pos = self.chess960_position
+        specs = [(t("variant.random"), ("pos", "random"), 64, pos is None),
+                 ("\u2212", ("pos", "prev"), 26, False),
+                 ("#—" if pos is None else f"#{pos}", ("pos", "ask"), 58, pos is not None),
+                 ("+", ("pos", "next"), 26, False)]
+        out = []
+        for text, value, w, selected in specs:
+            out.append((text, pygame.Rect(x, y, w, 26), selected, value))
+            x += w + 4
+        return out
+
+    def set_chess960_position(self, value, save=True):
+        """Fija la posición 960 de las partidas nuevas (0-959) o None = azar.
+        Devuelve False si el valor no es válido."""
+        if value is not None:
+            try:
+                if isinstance(value, bool):
+                    raise ValueError
+                value = int(str(value).strip())
+            except (TypeError, ValueError):
+                return False
+            if not 0 <= value < 960:
+                return False
+        self.chess960_position = value
+        if save:
+            save_setting("chess960_position", value)
+        return True
+
+    def step_chess960_position(self, delta):
+        """− / +: posición anterior o siguiente (desde la 518 si estaba al azar)."""
+        base = 518 if self.chess960_position is None else self.chess960_position
+        self.set_chess960_position((base + delta) % 960)
+        self.toast(t("variant.pos_set", n=self.chess960_position))
+
+    def ask_chess960_position(self):
+        """Diálogo para escribir el número de posición (0-959)."""
+        try:
+            import tkinter
+            import tkinter.simpledialog
+            root = tkinter.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            value = tkinter.simpledialog.askstring(
+                t("variant.pick_title"), t("variant.pick_prompt"), parent=root)
+            root.destroy()
+        except Exception:   # noqa: BLE001 - sin tkinter / sin display
+            self.toast(t("toast.no_dialog"))
+            return False
+        if value is None:
+            return False
+        return self.apply_chess960_position_text(value)
+
+    def apply_chess960_position_text(self, value):
+        if not self.set_chess960_position(value):
+            self.toast(t("variant.pos_invalid"))
+            return False
+        self.toast(t("variant.pos_set", n=self.chess960_position))
+        return True
+
     def set_variant(self, value, save=True):
-        """Variante de las partidas nuevas: "standard" o "chess960"."""
+        """Variante de las partidas nuevas: "standard" o "chess960". También
+        recibe las acciones del selector de posición 960 (("pos", ...))."""
+        if isinstance(value, tuple) and value[:1] == ("pos",):
+            action = value[1]
+            if action == "random":
+                self.set_chess960_position(None, save=save)
+                self.toast(t("variant.pos_random"))
+            elif action in ("prev", "next"):
+                self.step_chess960_position(-1 if action == "prev" else 1)
+            elif action == "ask":
+                self.ask_chess960_position()
+            return
         if value not in VARIANT_LABELS:
             return
         self.variant = value
@@ -2261,10 +2341,10 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
             self.try_execute_premove()
 
     def new_game_board(self):
-        """Tablero de una partida nueva: en Chess960 (vs IA o 2 jugadores) una
-        de las 960 posiciones al azar; si no, la posición clásica."""
-        if self.variant == "chess960" and self.mode in ("vsai", "pvp"):
-            return new_chess960_board()
+        """Tablero de una partida nueva: en Chess960 (vs IA, 2 jugadores o
+        análisis) la posición elegida en el menú o una al azar; si no, la clásica."""
+        if self.variant == "chess960" and self.mode in ("vsai", "pvp", "analysis"):
+            return new_chess960_board(self.chess960_position)
         return chess.Board()
 
     def reset_game(self):
@@ -2890,7 +2970,7 @@ class CabreChess(PuzzleScreenMixin, StatsScreenMixin):
     def load_pgn_text(self, text, *, game_id=None, result=None, termination=None,
                       white=None, black=None):
         """Carga un PGN en modo análisis, listo para revisar con ◀ ▶."""
-        game, err = parse_pgn(text)
+        game, err = parse_pgn(ensure_variant_header(text))
         if err:
             self.toast(err)
             return False

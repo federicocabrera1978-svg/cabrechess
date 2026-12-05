@@ -88,6 +88,16 @@ TEXTS = {
     "timecat.classical": {"es": "Clásica", "en": "Classical"},
     # Variante
     "variant.position": {"es": "Chess960 · posición {n}", "en": "Chess960 · position {n}"},
+    "variant.random": {"es": "Azar", "en": "Random"},
+    "variant.pick_title": {"es": "Posición Chess960", "en": "Chess960 position"},
+    "variant.pick_prompt": {"es": "Número de posición (0 a 959; la 518 es la clásica):",
+                            "en": "Position number (0 to 959; 518 is the classical one):"},
+    "variant.pos_invalid": {"es": "La posición tiene que ser un número de 0 a 959",
+                            "en": "The position must be a number from 0 to 959"},
+    "variant.pos_set": {"es": "Chess960: posición {n}", "en": "Chess960: position {n}"},
+    "variant.pos_random": {"es": "Chess960: posición al azar", "en": "Chess960: random position"},
+    "variant.menu_info": {"es": "Chess960: posición {n}", "en": "Chess960: position {n}"},
+    "variant.menu_info_random": {"es": "Chess960: posición al azar", "en": "Chess960: random position"},
     # Partida
     "game.white_player": {"es": "Jugador Blanco", "en": "White player"},
     "game.black_player": {"es": "Jugador Negro", "en": "Black player"},
