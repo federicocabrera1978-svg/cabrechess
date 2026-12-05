@@ -6,6 +6,10 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Política de seguridad
+- Nuevo `SECURITY.md` (español e inglés): versiones con soporte, cómo reportar
+  una vulnerabilidad con el reporte privado de GitHub y tiempos de respuesta.
+
 ## [1.6.0] - 2026-11-30
 
 ### Estadísticas y Chess960
