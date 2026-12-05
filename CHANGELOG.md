@@ -6,6 +6,14 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Kit para itch.io (sin publicar)
+- Nueva carpeta `docs/itchio/` con todo para armar la página de itch.io:
+  textos en español e inglés (descripción corta y larga, tags, «$0 or donate»
+  con USD 3 sugerido y el link de Ko-fi), qué assets subir a qué canal, un
+  script de butler que por defecto es un ensayo (`--push` para subir), una
+  portada 630x500, capturas en inglés y el checklist paso a paso.
+- Nuevo `tools/itchio_assets.py` que genera la portada y las capturas sin pantalla.
+
 ### README con GIF y capturas nuevas
 - GIF animado de una partida contra la IA arriba del README (`docs/cabrechess.gif`,
   ~0,25 MB) y capturas regeneradas del menú, la partida, el análisis, el puzzle
