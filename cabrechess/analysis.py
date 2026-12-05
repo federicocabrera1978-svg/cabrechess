@@ -102,7 +102,8 @@ class Analyzer:
                     mate = 1 if mate > 0 else -1
                 engine = "Stockfish"
             except Exception as e:  # noqa: BLE001 - ruta inválida, motor roto, etc.
-                self.error = f"Stockfish no disponible: {e}"
+                from .i18n import t
+                self.error = t("analysis.sf_unavailable", error=e)
                 score, mate, move = self.engine.analyse(board, self.depth)
         else:
             score, mate, move = self.engine.analyse(board, self.depth)
