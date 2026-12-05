@@ -46,13 +46,14 @@ def time_category(base, inc):
     """Categoría como en Lichess, por la duración estimada base + 40 × incremento:
     Bala (< 3 min), Blitz (< 8 min), Rápida (< 25 min) o Clásica."""
     total = base + 40 * inc
+    from .i18n import t
     if total < 180:
-        return "Bala"
+        return t("timecat.bullet")
     if total < 480:
-        return "Blitz"
+        return t("timecat.blitz")
     if total < 1500:
-        return "Rápida"
-    return "Clásica"
+        return t("timecat.rapid")
+    return t("timecat.classical")
 
 
 def format_clock(t):
