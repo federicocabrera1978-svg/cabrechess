@@ -6,6 +6,19 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Paquete para PyPI (sin publicar todavía)
+- `pyproject.toml` listo para PyPI: licencia SPDX (`GPL-3.0-or-later`, PEP 639)
+  con `LICENSE` y la licencia de las piezas cburnett adentro, classifiers,
+  keywords y links (repo, issues, CHANGELOG, Ko-fi). La descripción de pypi.org
+  sale de `docs/pypi/descripcion.md`, con imágenes y links absolutos.
+- El wheel trae todos los assets (piezas, logo, puzzles) como datos del paquete y
+  se cargan desde el paquete instalado; el comando `cabrechess` queda instalado.
+- Nuevo workflow `.github/workflows/pypi.yml` (solo manual, con opción TestPyPI)
+  que publica con Trusted Publishing; no corre en push, PR ni tags.
+- CI arma sdist + wheel, los valida con `twine check` e instala el wheel fuera del repo.
+- Nueva guía `docs/pypi/PUBLICAR.md` con los pasos en pypi.org y sección
+  «Instalar con pip (próximamente)» en el README.
+
 ## [1.7.0] - 2026-12-05
 
 ### Idiomas y seguridad
