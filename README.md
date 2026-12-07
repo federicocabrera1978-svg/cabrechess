@@ -158,6 +158,18 @@ python -m cabrechess
 
 Para desarrollar conviene `pip install -e ".[dev]"`.
 
+### Instalar con pip (próximamente)
+
+Cuando esté publicado en PyPI alcanzará con:
+
+```
+pip install cabrechess
+cabrechess
+```
+
+Todavía **no está publicado**; mientras tanto usá `pip install .` desde el repo.
+Los pasos para publicarlo están en [docs/pypi/PUBLICAR.md](docs/pypi/PUBLICAR.md).
+
 > En Linux, guardar PGN usa el diálogo de `tkinter`; si falta, instalá `python3-tk`.
 
 ## Tests y lint
@@ -323,6 +335,8 @@ produced reproducibly by GitHub Actions with a SHA-256 checksum.
 pip install .
 cabrechess          # or, without installing: python -m cabrechess
 ```
+
+`pip install cabrechess` from PyPI is coming soon (not published yet).
 
 **Tests:** `pip install -r requirements-dev.txt && ruff check . && python -m pytest`
 (headless, SDL dummy driver). Windows, Linux and macOS builds are in [Releases](../../releases).

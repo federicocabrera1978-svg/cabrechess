@@ -1,0 +1,91 @@
+name: Publicar en PyPI
+
+# SOLO manual (Actions → "Publicar en PyPI" → Run workflow). No corre en push,
+# PR ni tags: no se publica nada hasta que Federico configure el "trusted
+# publisher" en pypi.org / test.pypi.org (ver docs/pypi/PUBLICAR.md).
+on:
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: "Dónde publicar (probar primero en TestPyPI)"
+        type: choice
+        options:
+          - testpypi
+          - pypi
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Arma sdist + wheel, los valida con twine y prueba el wheel fuera del repo.
+    runs-on: ubuntu-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+
+      - name: Smoke test del wheel desde fuera del repo
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv smoke
+          smoke/bin/pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          smoke/bin/python -c "import cabrechess, cabrechess.sprites as s, cabrechess.puzzles as p; assert 'site-packages' in cabrechess.__file__; assert (s.ASSETS_DIR / 'pieces/cburnett/wK.png').is_file(); assert p.PUZZLES_CSV.is_file(); print('ok', cabrechess.__version__)"
+          test -x smoke/bin/cabrechess
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: dist/
+          if-no-files-found: error
+
+  testpypi:
+    needs: build
+    if: inputs.destino == 'testpypi'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/cabrechess
+    permissions:
+      id-token: write  # Trusted Publishing (OIDC), sin tokens guardados
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: build
+    # PyPI de verdad solo desde master.
+    if: inputs.destino == 'pypi' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/cabrechess
+    permissions:
+      id-token: write  # Trusted Publishing (OIDC), sin tokens guardados
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

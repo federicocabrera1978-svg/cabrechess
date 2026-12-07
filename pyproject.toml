@@ -1,19 +1,36 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cabrechess"
 dynamic = ["version"]
 description = "Ajedrez de escritorio en Python/pygame inspirado en Lichess: IA, análisis, reloj y PGN."
-readme = "README.md"
-license = { text = "GPL-3.0-or-later" }
+# Descripción para pypi.org: versión corta del README con links e imágenes
+# absolutos (los relativos del README no se ven en PyPI).
+readme = { file = "docs/pypi/descripcion.md", content-type = "text/markdown" }
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "cabrechess/assets/pieces/cburnett/LICENSE"]
 authors = [{ name = "Federico Cabrera" }]
 requires-python = ">=3.9"
 dependencies = ["pygame>=2.5", "chess>=1.10"]
+keywords = ["chess", "ajedrez", "pygame", "lichess", "chess960", "pgn", "puzzles"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: MacOS X",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Games/Entertainment :: Board Games",
 ]
 
@@ -25,9 +42,16 @@ cabrechess = "cabrechess:main"
 
 [project.urls]
 Homepage = "https://github.com/federicocabrera1978-svg/cabrechess"
+Repository = "https://github.com/federicocabrera1978-svg/cabrechess"
+Issues = "https://github.com/federicocabrera1978-svg/cabrechess/issues"
+Changelog = "https://github.com/federicocabrera1978-svg/cabrechess/blob/master/CHANGELOG.md"
+Funding = "https://ko-fi.com/federicocabrera"
 
-[tool.setuptools]
-packages = ["cabrechess"]
+# `cabrechess` y sus carpetas de assets (paquetes de datos sin __init__.py);
+# así setuptools no avisa que faltan en `packages`.
+[tool.setuptools.packages.find]
+include = ["cabrechess*"]
+exclude = ["*__pycache__*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "cabrechess._version.__version__" }
